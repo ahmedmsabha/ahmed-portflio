@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { at, box, clamp01, easeOut, group, island, paint, scatter, shade, smooth, type Model, type ModelContext } from "./kit";
-import { makeMotif } from "./motifs";
+import { makeFigure } from "./moments";
 import { COVERS } from "./study";
 
 const FONT = '"Alexandria Variable", sans-serif';
@@ -178,7 +178,7 @@ export function openbook({ labels: [title, figure, code, mark], values, rtl }: M
     return leaf;
   });
   const book = group(back, front, ...leaves);
-  const motif = makeMotif(figure);
+  const motif = makeFigure(figure);
   const risen = at(group(motif.object), 0, 0.06, -0.25);
   root.add(at(island(3), 0, -T - 0.05, 0), book, risen);
 

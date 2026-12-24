@@ -1,4 +1,5 @@
 import type { ModelName } from "@/scene/models/builders";
+import type { FigureName } from "@/scene/models/moments";
 
 export type Text = { en: string; ar: string };
 
@@ -312,8 +313,11 @@ export const earlier: Project[] = [
   },
 ];
 
-export const roles = [
+/** `span` is the start month, counted from June 2024, and the number of months. */
+export const roles: { figure: FigureName; span: [number, number]; role: Text; org: Text | string; dates: Text; summary: Text }[] = [
   {
+    figure: "robot",
+    span: [25, 3],
     role: s("AI & Data Science Trainee", "متدرّب ذكاء اصطناعي وعلم بيانات"),
     org: s("Code Center for Training and Development, Gaza", "مركز الكود للتدريب والتطوير، غزة"),
     dates: s("Jul to Sep 2026", "تموز إلى أيلول 2026"),
@@ -323,6 +327,8 @@ export const roles = [
     ),
   },
   {
+    figure: "rocket",
+    span: [14, 5],
     role: s("Full Stack Engineer", "مهندس فل ستاك"),
     org: "zakey.tech",
     dates: s("Aug to Dec 2025", "آب إلى كانون الأول 2025"),
@@ -332,6 +338,8 @@ export const roles = [
     ),
   },
   {
+    figure: "staff",
+    span: [7, 5],
     role: s("Frontend Developer", "مطوّر واجهات"),
     org: "Areisto",
     dates: s("Jan to May 2025", "كانون الثاني إلى أيار 2025"),
@@ -341,6 +349,8 @@ export const roles = [
     ),
   },
   {
+    figure: "fullstack",
+    span: [6, 5],
     role: s("Full Stack Developer", "مطوّر فل ستاك"),
     org: s("Gaza Sky Geeks", "غزة سكاي غيكس"),
     dates: s("Dec 2024 to Apr 2025", "كانون الأول 2024 إلى نيسان 2025"),
@@ -350,6 +360,8 @@ export const roles = [
     ),
   },
   {
+    figure: "atom",
+    span: [0, 6],
     role: s("Frontend Developer", "مطوّر واجهات"),
     org: "Work Net",
     dates: s("Jun to Nov 2024", "حزيران إلى تشرين الثاني 2024"),
@@ -371,13 +383,14 @@ export const ufuq = {
   href: "https://github.com/ahmedmsabha/ufuq-scholarship-guides",
 };
 
-export type Entry = { title: Text; dates: Text; detail: Text; href?: string };
+export type Entry = { figure: FigureName; title: Text; dates: Text; detail: Text; href?: string };
 
 export const community: { label: Text; items: Entry[] }[] = [
   {
     label: s("In the media", "في الإعلام"),
     items: [
       {
+        figure: "tv",
         title: s("PBS NewsHour", "PBS NewsHour"),
         dates: s("9 Nov 2026", "9 تشرين الثاني 2026"),
         detail: s(
@@ -387,6 +400,7 @@ export const community: { label: Text; items: Entry[] }[] = [
         href: "https://www.pbs.org/video/education-in-gaza-1794254828/",
       },
       {
+        figure: "mic",
         title: s("Harold W. McGraw Jr. Prize in Education", "جائزة هارولد ماكجرو في التعليم"),
         dates: s("Nov 2026", "تشرين الثاني 2026"),
         detail: s(
@@ -400,16 +414,19 @@ export const community: { label: Text; items: Entry[] }[] = [
     label: s("Competitions", "المسابقات"),
     items: [
       {
+        figure: "laptop",
         title: s("IEEEXtreme, team leader", "IEEEXtreme، قائد الفريق"),
         dates: s("Oct to Nov 2026", "تشرين الأول إلى تشرين الثاني 2026"),
         detail: s("Our university team ranked 8th in Palestine.", "حلّ فريق جامعتنا ثامنًا على فلسطين."),
       },
       {
+        figure: "balloons",
         title: s("PCPC (ICPC Palestine)", "PCPC (مسابقة ICPC في فلسطين)"),
         dates: s("Oct 2026", "تشرين الأول 2026"),
         detail: s("43rd of 63 teams in Palestine and 11th in Gaza.", "المركز 43 من 63 فريقًا في فلسطين، و11 في غزة."),
       },
       {
+        figure: "cup",
         title: s("Tawjihi contest, team leader", "مسابقة التوجيهي، قائد الفريق"),
         dates: s("2022", "2022"),
         detail: s("Led a team of three to win among East Khan Yunis schools.", "قدت فريقًا من ثلاثة للفوز بين مدارس شرق خان يونس."),
@@ -420,6 +437,7 @@ export const community: { label: Text; items: Entry[] }[] = [
     label: s("Leadership and mentoring", "القيادة والإرشاد"),
     items: [
       {
+        figure: "climb",
         title: s("Aspire Leaders Program", "برنامج Aspire Leaders"),
         dates: s("Dec 2026", "كانون الأول 2026"),
         detail: s(
@@ -428,11 +446,13 @@ export const community: { label: Text; items: Entry[] }[] = [
         ),
       },
       {
+        figure: "bridge",
         title: s("Scholarships for Ghazza and Wasla Connect", "Scholarships for Ghazza وWasla Connect"),
         dates: s("Current", "حاليًا"),
         detail: s("Mentee in both: scholarship and tech mentorship for students from Gaza.", "متدرّب مع مرشدين في البرنامجين: إرشاد للمنح والتقنية لطلبة غزة."),
       },
       {
+        figure: "badge",
         title: s("IEEE", "IEEE"),
         dates: s("Current", "حاليًا"),
         detail: s("Member.", "عضو."),
@@ -443,42 +463,30 @@ export const community: { label: Text; items: Entry[] }[] = [
     label: s("Volunteering", "التطوّع"),
     items: [
       {
+        figure: "welcome",
         title: s("New-student welcome", "استقبال الطلبة الجدد"),
         dates: s("2025", "2025"),
         detail: s("Faculty of Engineering, Islamic University of Gaza.", "كلية الهندسة، الجامعة الإسلامية بغزة."),
       },
       {
+        figure: "tents",
         title: s("Relief work, Rafah", "العمل الإغاثي، رفح"),
         dates: s("Dec 2023 to Mar 2024", "كانون الأول 2023 إلى آذار 2024"),
         detail: s("Tents, shelter and food for displaced families.", "خيام ومأوى وطعام للعائلات النازحة."),
       },
       {
+        figure: "study",
         title: s("Scientific retreat", "معتكف علمي"),
         dates: s("Aug 2023", "آب 2023"),
         detail: s("Helped run it, Ibn Al-Qayyim Center.", "ساعدت في إدارته، مركز ابن القيّم."),
       },
       {
+        figure: "circle",
         title: s("Quran teacher", "معلّم قرآن"),
         dates: s("Jun to Aug 2023", "حزيران إلى آب 2023"),
         detail: s("Taught a memorisation group, Al Rahma Mosque.", "درّست حلقة تحفيظ، مسجد الرحمة."),
       },
     ],
-  },
-];
-
-export const skills = [
-  {
-    label: s("AI and machine learning", "الذكاء الاصطناعي وتعلّم الآلة"),
-    items: "Python, OpenCV, YOLO, DeepSORT, NumPy, pandas, scikit-learn, XGBoost, Gemini API, pgvector, LLM tool-calling, FastAPI, Streamlit, Plotly",
-    note: s("PyTorch and TensorFlow in coursework.", "PyTorch وTensorFlow ضمن المساقات."),
-  },
-  {
-    label: s("Web and mobile", "الويب والموبايل"),
-    items: "TypeScript, React, Next.js, Node.js, NestJS, Prisma, PostgreSQL, Tailwind CSS, React Native, Expo",
-  },
-  {
-    label: s("Systems and languages", "الأنظمة ولغات البرمجة"),
-    items: "Java, SystemVerilog, MATLAB",
   },
 ];
 

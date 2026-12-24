@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { at, ball, box, clamp01, easeOut, group, island, paint, rod, scatter, smooth, tag, type Model, type ModelContext, type Paint } from "./kit";
-import { makeMotif } from "./motifs";
+import { makeFigure } from "./moments";
 import { pane, screen } from "./products";
 import { things } from "./shelf";
 
@@ -102,7 +102,7 @@ const sketches: Record<string, Sketch> = {
     draw(add, root) {
       add(-1.85, -0.05, 0.75, 2.5, paint.ink);
       for (let i = 0; i < 6; i++) add(-1.85, 0.95 - i * 0.3, 0.5, 0.08, i === 2 ? paint.amber : paint.foam, 0.07);
-      const globe = makeMotif("globe");
+      const globe = makeFigure("globe");
       globe.object.scale.setScalar(0.62);
       root.add(at(globe.object, -0.6, -0.25, 0.3));
       for (let i = 0; i < 3; i++) {
@@ -200,7 +200,7 @@ export async function windowed({ labels: [image, sketch, figure], values, rtl }:
     at(inside, 0, 0, 0.12),
   );
   const move = drawing?.draw(add, inside);
-  const shown = figure ? makeMotif(figure) : undefined;
+  const shown = figure ? makeFigure(figure) : undefined;
   const thing = shown ? group(shown.object) : things[values[0]]();
   if (shown) shown.object.scale.setScalar(0.5);
   const holder = group(thing);

@@ -1,12 +1,109 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, LazyMotion, useReducedMotion } from "framer-motion";
 import * as m from "framer-motion/m";
-import { almulhim, builds, earlier, roles, skills, type ProjectTag } from "@/data/content";
+import { almulhim, builds, earlier, roles, type ProjectTag } from "@/data/content";
+import { roleStories } from "@/data/stories";
+import { toolGroups, tools } from "@/data/tools";
 import { Section, TextLink } from "@/components/section";
 import { Model } from "@/components/model";
 import { WorkCard } from "@/components/sections/research";
 import { useViewer } from "@/components/viewer-context";
 import { useCopy } from "@/i18n/use-copy";
+
+const roleFigures = roles.map((role) => role.figure);
+const roleSpans = roles.flatMap((role) => role.span);
+const toolNames = tools.map((tool) => tool.name);
+const toolKinds = tools.map((tool) => tool.group);
+
+function Internships() {
+  const { ui, tx } = useCopy();
+  const { openStory } = useViewer();
+  const [focus, setFocus] = useState(-1);
+  const pointed = focus >= 0 ? roles[focus] : undefined;
+  return (
+    <div className="mt-24 md:mt-32">
+      <h3 className="text-2xl font-semibold tracking-tight md:text-3xl rtl:tracking-normal">{ui.rolesTitle}</h3>
+      <p className="mt-3 max-w-[58ch] text-muted-foreground">{ui.rolesNote}</p>
+      <Model
+        name="timeline"
+        label={ui.timelineLabel}
+        labels={roleFigures}
+        values={roleSpans}
+        focus={focus}
+        onPick={(index) => openStory(roleStories, index)}
+        onHover={setFocus}
+        className="model-time mt-6"
+      />
+      <p className="model-hint">{pointed ? `${tx(pointed.role)}, ${tx(pointed.dates)}` : ui.timelineHint}</p>
+      <ol className="mt-8 grid gap-x-12 md:grid-cols-2">
+        {roles.map((role, index) => (
+          <li
+            key={role.dates.en}
+            className="border-b border-border py-5"
+            onPointerEnter={() => setFocus(index)}
+            onPointerLeave={() => setFocus(-1)}
+          >
+            <h4 className="text-lg font-semibold">
+              <button
+                type="button"
+                className="text-link min-h-11 text-start font-semibold"
+                onClick={() => openStory(roleStories, index)}
+                onFocus={() => setFocus(index)}
+                onBlur={() => setFocus(-1)}
+              >
+                {tx(role.role)}
+              </button>
+            </h4>
+            <p className="text-muted-foreground">{tx(role.org)}</p>
+            <p className="text-sm text-muted-foreground">{tx(role.dates)}</p>
+            <p className="mt-2 max-w-[60ch] text-sm">{tx(role.summary)}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Tools() {
+  const { ui, tx } = useCopy();
+  const { openTool } = useViewer();
+  const [focus, setFocus] = useState(-1);
+  return (
+    <div className="mt-24 md:mt-32">
+      <h3 className="text-2xl font-semibold tracking-tight md:text-3xl rtl:tracking-normal">{ui.skillsTitle}</h3>
+      <Model
+        name="wall"
+        label={ui.wallLabel}
+        labels={toolNames}
+        values={toolKinds}
+        focus={focus}
+        onPick={openTool}
+        onHover={setFocus}
+        className="model-wall mt-6"
+      />
+      <p className="model-hint">{ui.wallHint}</p>
+      <dl className="mt-8 grid gap-8 lg:grid-cols-[1.35fr_1.1fr_0.8fr] lg:gap-12">
+        {toolGroups.map((group) => (
+          <div key={group.label.en}>
+            <dt className="font-semibold">{tx(group.label)}</dt>
+            <dd className="mt-3">
+              <ul className="flex flex-wrap gap-2">
+                {group.tools.map((index) => (
+                  <li key={tools[index].name} onPointerEnter={() => setFocus(index)} onPointerLeave={() => setFocus(-1)}>
+                    <button type="button" className="tool-chip" onClick={() => openTool(index)} onFocus={() => setFocus(index)} onBlur={() => setFocus(-1)}>
+                      <bdi>{tools[index].name}</bdi>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {group.note ? <p className="mt-3 text-sm text-muted-foreground">{tx(group.note)}</p> : null}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
 
 type Filter = "all" | ProjectTag;
 
@@ -146,39 +243,8 @@ export function Engineering() {
         ))}
       </ul>
 
-      <div className="mt-24 grid gap-6 md:mt-32 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-4">
-          <h3 className="text-2xl font-semibold tracking-tight md:text-3xl rtl:tracking-normal">{ui.rolesTitle}</h3>
-          <p className="mt-3 max-w-[36ch] text-sm text-muted-foreground">{ui.rolesNote}</p>
-        </div>
-        <ol className="lg:col-span-8">
-          {roles.map((role) => (
-            <li key={role.dates.en} className="grid gap-1 border-b border-border py-5 first:pt-0 sm:grid-cols-[1fr_auto] sm:gap-x-8">
-              <h4 className="text-lg font-semibold">
-                {tx(role.role)}
-                <span className="block text-base font-normal text-muted-foreground">{tx(role.org)}</span>
-              </h4>
-              <p className="text-sm text-muted-foreground sm:pt-1.5">{tx(role.dates)}</p>
-              <p className="mt-1 max-w-[60ch] text-sm sm:col-span-2">{tx(role.summary)}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <div className="mt-24 grid gap-6 md:mt-32 lg:grid-cols-12 lg:gap-12">
-        <h3 className="text-2xl font-semibold tracking-tight md:text-3xl lg:col-span-4 rtl:tracking-normal">{ui.skillsTitle}</h3>
-        <dl className="grid gap-8 lg:col-span-8">
-          {skills.map((group) => (
-            <div key={group.label.en}>
-              <dt className="font-semibold">{tx(group.label)}</dt>
-              <dd className="mt-1 text-muted-foreground">
-                <span dir="ltr" className="block rtl:text-end">{group.items}</span>
-                {group.note ? <span className="mt-1 block text-sm">{tx(group.note)}</span> : null}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <Internships />
+      <Tools />
 
       <LazyMotion features={loadMotion} strict>
         <Earlier />

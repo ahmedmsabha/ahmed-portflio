@@ -6,6 +6,8 @@ const s = (en: string, ar: string): Text => ({ en, ar });
 /** What the opened window shows for one project. */
 export type Exhibit = {
   id: string;
+  /** The small object that stands for it: a figure’s name, or "shelf:3". */
+  token: string;
   name: Text | string;
   meta: Text[];
   summary: Text;
@@ -39,6 +41,7 @@ const extras: Record<string, Extra> = {
     ],
   },
   "Breast cancer classifier": {
+    figure: "bell",
     model: "scores",
     bars: [["Naive Bayes", 889], ["Decision tree", 899], ["Random forest", 951], ["SVM", 965], ["XGBoost", 988]],
     caption: s("F1 on the 114 test rows, malignant class. The columns start at 0.85.", "مقياس F1 على 114 صف اختبار، للصنف الخبيث. تبدأ الأعمدة من 0.85."),
@@ -49,6 +52,7 @@ const extras: Record<string, Extra> = {
     ],
   },
   MedRelay: {
+    figure: "speech",
     points: [
       s("The rules it is designed to follow: no drug names or doses, ever.", "من القواعد التي يُصمَّم عليها: لا أسماء أدوية ولا جرعات أبدًا."),
       s("When it is unsure, it hands the case to a person.", "حين لا يكون متأكدًا، يحيل الحالة إلى إنسان."),
@@ -56,6 +60,7 @@ const extras: Record<string, Extra> = {
     ],
   },
   "Shoreline tracker for sea video": {
+    figure: "waves",
     points: [
       s("Version 1: Canny edges and least squares. Foam made the line jump.", "الإصدار 1: حواف Canny والمربعات الصغرى. كان الزبد يجعل الخط يقفز."),
       s("Version 2: sand colour and RANSAC. It picked up the trees.", "الإصدار 2: لون الرمل مع RANSAC. التقط الأشجار أيضًا."),
@@ -82,6 +87,7 @@ const extras: Record<string, Extra> = {
     shows: s("The HomeX home page in a window, with a small house in front of it.", "الصفحة الرئيسية لـHomeX في نافذة، وأمامها بيت صغير."),
   },
   "Traffic-light controller": {
+    figure: "timing",
     model: "signal",
     caption: s("The cycle from my SystemVerilog code. Each block is one clock.", "الدورة كما في شفرتي بـSystemVerilog. كل قطعة نبضة ساعة واحدة."),
     shows: s("A traffic light inside a ring of eighteen blocks: five red, ten green and three yellow. A marker hops around the ring and the light follows it.", "إشارة مرور داخل حلقة من ثماني عشرة قطعة: خمس حمراء وعشر خضراء وثلاث صفراء. تقفز علامة حول الحلقة وتتبعها الإشارة."),
@@ -90,6 +96,7 @@ const extras: Record<string, Extra> = {
       s("A reset always returns it to red.", "إعادة الضبط ترجعه دائمًا إلى الأحمر."),
     ],
   },
+  "People detection and tracking": { figure: "pixels" },
   "Tell Me a Story": { image: "shots/story", live: "https://tell-me-a-story-green.vercel.app" },
   "AI Novelist": {
     image: "shots/novelist",
@@ -112,6 +119,7 @@ function exhibit(name: Text | string, base: Pick<Exhibit, "meta" | "summary" | "
   return {
     ...base,
     id: slug(id),
+    token: order >= 0 ? `shelf:${order}` : figure || "gears",
     name,
     points: extra.points ?? [],
     live: extra.live,

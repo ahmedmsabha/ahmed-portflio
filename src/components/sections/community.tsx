@@ -1,7 +1,56 @@
+import { useMemo, useState } from "react";
 import { community, ufuq } from "@/data/content";
+import { communityStories, groupStarts } from "@/data/stories";
+import { useViewer } from "@/components/viewer-context";
 import { Section, TextLink } from "@/components/section";
 import { Model } from "@/components/model";
 import { useCopy } from "@/i18n/use-copy";
+
+function Group({ group, start }: { group: (typeof community)[number]; start: number }) {
+  const { ui, tx } = useCopy();
+  const { openStory } = useViewer();
+  const [focus, setFocus] = useState(-1);
+  const figures = useMemo(() => group.items.map((item) => item.figure), [group]);
+  return (
+    <section aria-label={tx(group.label)}>
+      <h3 className="text-2xl font-semibold tracking-tight rtl:tracking-normal">{tx(group.label)}</h3>
+      <Model
+        name="gather"
+        label={ui.groupLabel}
+        labels={figures}
+        focus={focus}
+        onPick={(index) => openStory(communityStories, start + index)}
+        onHover={setFocus}
+        className="model-group mt-3"
+      />
+      <p className="model-hint">{focus >= 0 ? tx(group.items[focus].title) : ui.groupHint}</p>
+      <ul className="mt-4 grid gap-5">
+        {group.items.map((item, index) => (
+          <li key={item.title.en} onPointerEnter={() => setFocus(index)} onPointerLeave={() => setFocus(-1)}>
+            <h4 className="font-semibold">
+              <button
+                type="button"
+                className="text-link min-h-11 text-start font-semibold"
+                onClick={() => openStory(communityStories, start + index)}
+                onFocus={() => setFocus(index)}
+                onBlur={() => setFocus(-1)}
+              >
+                {tx(item.title)}
+              </button>
+            </h4>
+            <p className="text-sm text-muted-foreground">{tx(item.dates)}</p>
+            <p className="mt-1 max-w-[52ch]">{tx(item.detail)}</p>
+            {item.href ? (
+              <p className="mt-2">
+                <TextLink href={item.href}>{ui.watch}</TextLink>
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export function Community() {
   const { ui, tx } = useCopy();
@@ -27,24 +76,8 @@ export function Community() {
       </article>
 
       <div className="mt-20 grid gap-x-12 gap-y-16 md:grid-cols-2">
-        {community.map((group) => (
-          <section key={group.label.en} aria-label={tx(group.label)}>
-            <h3 className="text-2xl font-semibold tracking-tight rtl:tracking-normal">{tx(group.label)}</h3>
-            <ul className="mt-6 grid gap-6">
-              {group.items.map((item) => (
-                <li key={item.title.en}>
-                  <h4 className="font-semibold">{tx(item.title)}</h4>
-                  <p className="text-sm text-muted-foreground">{tx(item.dates)}</p>
-                  <p className="mt-1 max-w-[52ch]">{tx(item.detail)}</p>
-                  {item.href ? (
-                    <p className="mt-2">
-                      <TextLink href={item.href}>{ui.watch}</TextLink>
-                    </p>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </section>
+        {community.map((group, order) => (
+          <Group key={group.label.en} group={group} start={groupStarts[order]} />
         ))}
       </div>
     </Section>

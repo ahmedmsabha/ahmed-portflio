@@ -2,14 +2,14 @@ import * as THREE from "three";
 import { at, ball, box, edges, group, lines, paint, peg, rod, scatter, shade, smooth, textTexture, tube, type Paint } from "./kit";
 
 /** What rises out of an open book. Each fits a box 3 wide and 2.4 tall, standing on y = 0. */
-type Motif = { object: THREE.Object3D; update?: (time: number) => void };
-type P3 = [number, number, number];
+export type Motif = { object: THREE.Object3D; update?: (time: number) => void };
+export type P3 = [number, number, number];
 
-const glow = (color: string) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.15, roughness: 0.5 });
-const mesh = (geometry: THREE.BufferGeometry, material: Paint) => shade(new THREE.Mesh(geometry, material));
-const torus = (r: number, t: number, material: Paint, arc = Math.PI * 2) => mesh(new THREE.TorusGeometry(r, t, 12, 48, arc), material);
+export const glow = (color: string) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.15, roughness: 0.5 });
+export const mesh = (geometry: THREE.BufferGeometry, material: Paint) => shade(new THREE.Mesh(geometry, material));
+export const torus = (r: number, t: number, material: Paint, arc = Math.PI * 2) => mesh(new THREE.TorusGeometry(r, t, 12, 48, arc), material);
 /** A rod between two points. */
-const link = (a: P3, b: P3, r: number, material: Paint) => {
+export const link = (a: P3, b: P3, r: number, material: Paint) => {
   const [from, to] = [new THREE.Vector3(...a), new THREE.Vector3(...b)];
   const piece = rod(r, r, from.distanceTo(to), material, 12);
   piece.position.copy(from).lerp(to, 0.5);

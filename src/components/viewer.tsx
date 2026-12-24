@@ -1,9 +1,11 @@
 import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Undo2, X } from "lucide-react";
 import { Model } from "@/components/model";
 import { TextLink } from "@/components/section";
 import { courses, terms, type Field, type Mark } from "@/data/courses";
+import { stories } from "@/data/stories";
+import { toolGroups, tools } from "@/data/tools";
 import { exhibits } from "@/data/works";
 import { ViewerContext, type Shown } from "@/components/viewer-context";
 import { useCopy } from "@/i18n/use-copy";
@@ -99,6 +101,67 @@ function WorkView({ index }: { index: number }) {
   );
 }
 
+function StoryView({ index }: { index: number }) {
+  const { ui, tx } = useCopy();
+  const story = stories[index];
+  const labels = useMemo(() => [story.figure], [story]);
+  return (
+    <>
+      <figure className="viewer-model">
+        <Model key={story.figure} name="scene" label={tx(story.shows)} labels={labels} />
+      </figure>
+      <div className="viewer-text">
+        <Dialog.Title className="viewer-title">{tx(story.title)}</Dialog.Title>
+        {story.meta.map((line) => (
+          <p key={typeof line === "string" ? line : line.en} className="mt-2 text-muted-foreground">
+            {tx(line)}
+          </p>
+        ))}
+        <Dialog.Description className="mt-5 max-w-[46ch] text-lg">{tx(story.detail)}</Dialog.Description>
+        {story.href ? (
+          <p className="mt-5">
+            <TextLink href={story.href}>{ui.watch}</TextLink>
+          </p>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
+/** More objects than this would crowd the island. The list beside it names every project. */
+const AROUND = 7;
+
+function ToolView({ index, onProject }: { index: number; onProject: (at: number) => void }) {
+  const { ui, tx } = useCopy();
+  const tool = tools[index];
+  const labels = useMemo(() => [tool.name, ...tool.projects.slice(0, AROUND).map((project) => exhibits[project].token)], [tool]);
+  const values = useMemo(() => [tool.group], [tool]);
+  const [focus, setFocus] = useState(-1);
+  return (
+    <>
+      <figure className="viewer-model">
+        <Model key={tool.name} name="tool" label={ui.toolLabel} labels={labels} values={values} focus={focus} onPick={onProject} onHover={setFocus} />
+      </figure>
+      <div className="viewer-text">
+        <Dialog.Title className="viewer-title">
+          <bdi>{tool.name}</bdi>
+        </Dialog.Title>
+        <p className="mt-2 text-muted-foreground">{tx(toolGroups[tool.group].label)}</p>
+        <Dialog.Description className="mt-6 font-semibold">{tool.projects.length ? ui.usedIn : ui.usedNowhere}</Dialog.Description>
+        <ul className="mt-1">
+          {tool.projects.map((project, at) => (
+            <li key={exhibits[project].id} onPointerEnter={() => setFocus(at)} onPointerLeave={() => setFocus(-1)}>
+              <button type="button" className="text-link min-h-11 text-start" onClick={() => onProject(at)} onFocus={() => setFocus(at)} onBlur={() => setFocus(-1)}>
+                {tx(exhibits[project].name)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  );
+}
+
 /** One window for the whole page. Any book or project on it can open here. */
 export function ViewerProvider({ children }: { children: ReactNode }) {
   const { ui, dir } = useCopy();
@@ -109,12 +172,17 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
     setShown(next);
     setOpen(true);
   }, []);
-  const { kind, list, at } = shown;
-  const step = (by: number) => setShown({ kind, list, at: (at + by + list.length) % list.length });
+  const { kind, list, at, from } = shown;
+  const step = (by: number) => setShown({ kind, list, from, at: (at + by + list.length) % list.length });
   const onKey = (event: KeyboardEvent) => {
     if (list.length < 2 || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
     event.preventDefault();
     step((event.key === "ArrowRight") === (dir === "ltr") ? 1 : -1);
+  };
+  /** Going deeper or back swaps the content, so the button that was pressed is gone. Keep focus in the window. */
+  const move = (next: Shown) => {
+    setShown(next);
+    popup.current?.focus();
   };
   const [Back, Next] = dir === "rtl" ? [ChevronRight, ChevronLeft] : [ChevronLeft, ChevronRight];
 
@@ -125,8 +193,24 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
         <Dialog.Portal>
           <Dialog.Backdrop className="viewer-shade" />
           <Dialog.Popup ref={popup} initialFocus={popup} className="viewer" dir={dir} onKeyDown={onKey}>
-            <div className="viewer-body">{kind === "course" ? <CourseView index={list[at]} /> : <WorkView index={list[at]} />}</div>
+            <div className="viewer-body">
+              {kind === "course" ? (
+                <CourseView index={list[at]} />
+              ) : kind === "work" ? (
+                <WorkView index={list[at]} />
+              ) : kind === "story" ? (
+                <StoryView index={list[at]} />
+              ) : (
+                <ToolView key={list[at]} index={list[at]} onProject={(project) => move({ kind: "work", list: tools[list[at]].projects, at: project, from: shown })} />
+              )}
+            </div>
             <div className="viewer-bar">
+              {from ? (
+                <button type="button" className="viewer-back" onClick={() => move(from)}>
+                  <Undo2 aria-hidden className="size-4 rtl:-scale-x-100" />
+                  <span>{ui.backTo.replace("{name}", tools[from.list[from.at]].name)}</span>
+                </button>
+              ) : null}
               {list.length > 1 ? (
                 <>
                   <button type="button" className="viewer-button" onClick={() => step(-1)}>

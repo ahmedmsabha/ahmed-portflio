@@ -273,6 +273,10 @@
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }
+  .tool-chip:hover,
+  .viewer-back:hover {
+    background: color-mix(in srgb, var(--secondary) 88%, var(--foreground));
+  }
   .btn-quiet:hover {
     background: var(--background);
   }
@@ -626,6 +630,54 @@
   }
 }
 
+.model-time {
+  aspect-ratio: 1.35;
+}
+
+.model-wall {
+  aspect-ratio: 0.82;
+}
+
+.model-group {
+  aspect-ratio: 2;
+}
+
+@media (min-width: 768px) {
+  .model-time {
+    aspect-ratio: 3.3;
+  }
+  .model-wall {
+    aspect-ratio: 2.7;
+  }
+}
+
+.model-hint {
+  min-height: 1.5rem;
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+/* Without WebGL there is nothing to pick, so the hint goes too. */
+.model[data-state="failed"] + .model-hint {
+  display: none;
+}
+
+.tool-chip {
+  min-height: 2.75rem;
+  border-radius: 0.6rem;
+  padding-inline: 0.9rem;
+  background: var(--secondary);
+  font-size: 0.925rem;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-out);
+}
+
+.tool-chip:active {
+  transform: scale(0.97);
+}
+
 /* Engineering */
 .sea-panel {
   display: grid;
@@ -716,6 +768,18 @@
   color: var(--foreground);
   cursor: pointer;
   transition: transform 0.15s var(--ease-out);
+}
+
+.viewer-back {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding-inline: 1rem;
+  background: var(--secondary);
+  font-size: 0.9rem;
+  cursor: pointer;
 }
 
 .viewer-button:active {
@@ -860,6 +924,7 @@
   .viewer,
   .viewer-shade,
   .viewer-button,
+  .tool-chip,
   .model canvas {
     transition: none;
   }
