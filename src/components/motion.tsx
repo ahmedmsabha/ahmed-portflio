@@ -31,12 +31,14 @@ function useCanvas(
     let running = 0;
     let last = 0;
     let visible = false;
-    const { draw, stop } = maker.current(surface, pen);
+    // Made when it first comes into view, so it costs nothing while the page loads.
+    let made: ReturnType<typeof make> | undefined;
     const tick = (now: number) => {
       running = 0;
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
       last = now;
-      if (draw(now / 1000, dt)) wake();
+      made ??= maker.current(surface, pen);
+      if (made.draw(now / 1000, dt)) wake();
       else last = 0;
     };
     const wake = () => {
@@ -64,7 +66,7 @@ function useCanvas(
     document.addEventListener("visibilitychange", wake);
     return () => {
       cancelAnimationFrame(running);
-      stop?.();
+      made?.stop?.();
       size.disconnect();
       view.disconnect();
       theme.disconnect();
