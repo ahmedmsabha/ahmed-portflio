@@ -309,7 +309,7 @@ export function signal(): Model {
       lamps.forEach((lamp, i) => {
         const on = i === state(clock);
         lamp.emissiveIntensity = on ? 0.9 : 0;
-        lamp.color.set(on ? colours[i] : "#2c4d55");
+        lamp.color.set(on ? colours[i] : "#3a3d68");
       });
     },
   };

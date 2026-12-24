@@ -201,7 +201,7 @@ export const motifs = {
         ins[0].emissiveIntensity = a * 1.2;
         ins[1].emissiveIntensity = b * 1.2;
         out.emissiveIntensity = a * b * 1.5;
-        out.color.set(a * b ? hue.signal : "#7d8f94");
+        out.color.set(a * b ? hue.signal : "#8286ad");
       },
     };
   },
@@ -351,7 +351,7 @@ export const motifs = {
         const k = (t * 1.6) % 5.5;
         lit.forEach((m, l) => {
           const on = Math.max(0, 1 - Math.abs(k - l) * 1.1);
-          m.color.set(hue.sea).lerp(new THREE.Color("#ff4d8a"), on);
+          m.color.set(hue.sea).lerp(new THREE.Color("#ff8a3d"), on);
           m.emissive.copy(m.color);
           m.emissiveIntensity = 0.1 + on * 0.7;
         });

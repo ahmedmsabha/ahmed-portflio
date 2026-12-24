@@ -94,7 +94,7 @@ export async function devices({ rtl }: ModelContext): Promise<Model> {
     });
     return { curve: new THREE.CatmullRomCurve3(points), pulses };
   });
-  const floor = new THREE.MeshStandardMaterial({ color: "#0f6473", roughness: 0.9 });
+  const floor = new THREE.MeshStandardMaterial({ color: "#2a2e78", roughness: 0.9 });
   const ground = at(island(3.7, floor), 0, 0, 0.3);
   if (tight) ground.scale.setScalar(1.18);
   else ground.scale.x = 1.72;
@@ -175,7 +175,7 @@ export function house(): Model {
 /** The traffic-light state machine, driving a crossroads. Cars wait for their own green. */
 export function crossing(): Model {
   const root = new THREE.Group();
-  const road = new THREE.MeshStandardMaterial({ color: "#46616a", roughness: 0.95 });
+  const road = new THREE.MeshStandardMaterial({ color: "#4a4d74", roughness: 0.95 });
   root.add(island(3.7), at(box(6.9, 0.05, 1.7, road, 0.02), 0, 0.01, 0), at(box(1.7, 0.055, 6.9, road, 0.02), 0, 0.01, 0));
   for (const s of [-1, 1])
     for (let i = 0; i < 4; i++) {

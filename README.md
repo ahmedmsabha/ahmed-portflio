@@ -36,7 +36,7 @@ Clicking a book or an object calls `onPick` on `<Model>`, and `src/components/vi
 - What each project's window says is in `src/data/works.ts`.
 - Certificates are in `src/data/certificates.ts`. Copy each credential ID from the issuer's page: `proof()` turns it into the link visitors use to check it.
 - `src/components/motion.tsx` holds the 2D motion: the dots that draw each section's picture (`src/lib/pictures.ts`), the sea above the contact section, and the numbers that count up.
-- Colours live in `src/index.css` for the page and `src/lib/hue.ts` for the 3D scenes. While developing, the buttons at the bottom of the page switch between the palettes in `src/dev/palettes.ts`. They are not in the build.
+- Colours live in `src/index.css` for the page and `src/lib/hue.ts` for the 3D scenes. Change both together, then retake `public/og.png` and `public/scene/shore-*.webp`, which show them.
 - `src/lib/motion.ts` is the pause switch in the header. Anything new that moves by itself must stop when `isStill()` is true.
 - `gaza.ts` is real data from the MedRelay map: OCHA boundaries and 2026 rates for acute watery diarrhoea.
 - The Almulhim screens in `public/work/` are the unreleased version with demo data.

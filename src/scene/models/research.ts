@@ -8,7 +8,7 @@ export function map({ rtl }: ModelContext): Model {
   const root = new THREE.Group();
   const highest = Math.max(...governorates.map((g) => g.rate));
   const lowest = Math.min(...governorates.map((g) => g.rate));
-  const low = new THREE.Color("#8fc7c6");
+  const low = new THREE.Color("#9aa0e0");
   const middling = new THREE.Color("#f0b35a");
   const high = new THREE.Color(hue.signal);
   const blocks = governorates.map((area) => {
