@@ -2,13 +2,13 @@ import * as THREE from "three";
 import { at, ball, box, group, island, narrow, paint, rod, scatter, settle, shade, smooth, tube, type Model, type ModelContext } from "./kit";
 
 const loader = new THREE.TextureLoader();
-async function screen(url: string) {
+export async function screen(url: string) {
   const texture = await loader.loadAsync(url);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
 }
-const pane = (map: THREE.Texture, w: number, h: number) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map }));
+export const pane = (map: THREE.Texture, w: number, h: number) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map }));
 
 /** A sketch of the admin panel. The real one shows students' names, so it is not pictured. */
 function adminScreen() {

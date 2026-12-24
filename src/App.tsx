@@ -7,13 +7,14 @@ import { Hero } from "@/components/sections/hero";
 import { Research } from "@/components/sections/research";
 import { Study } from "@/components/sections/study";
 import { Seo } from "@/components/seo";
+import { ViewerProvider } from "@/components/viewer";
 import { useCopy } from "@/i18n/use-copy";
 
 export default function App() {
   const { ui } = useCopy();
 
   return (
-    <>
+    <ViewerProvider>
       <Seo />
       <a
         href="#main"
@@ -38,6 +39,6 @@ export default function App() {
           </Link>
         </div>
       </footer>
-    </>
+    </ViewerProvider>
   );
 }

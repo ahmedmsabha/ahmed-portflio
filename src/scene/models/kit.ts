@@ -26,6 +26,8 @@ export type Model = {
   pitch?: number;
   /** How far the model turns with the pointer. */
   sway?: number;
+  /** Parts that can be clicked, in the page's order. */
+  picks?: THREE.Object3D[];
   update?: (frame: Frame) => void;
   layout?: (aspect: number) => Pick<Model, "fit" | "center">;
 };

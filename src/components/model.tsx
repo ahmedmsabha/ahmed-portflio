@@ -16,6 +16,8 @@ export function Model({
   values = NO_VALUES,
   focus = -1,
   kept = NOTHING,
+  onPick,
+  onHover,
   className,
 }: {
   name: ModelName;
@@ -24,19 +26,22 @@ export function Model({
   values?: number[];
   focus?: number;
   kept?: ReadonlySet<number>;
+  /** Called with the part that was clicked. */
+  onPick?: (index: number) => void;
+  onHover?: (index: number) => void;
   className?: string;
 }) {
   const { locale } = useCopy();
   const canvas = useRef<HTMLCanvasElement>(null);
   const handle = useRef<ModelHandle | undefined>(undefined);
-  const latest = useRef({ focus, kept, labels, values });
+  const latest = useRef({ focus, kept, labels, values, onPick, onHover });
   const [state, setState] = useState<"waiting" | "live" | "failed">("waiting");
 
   useEffect(() => {
-    latest.current = { focus, kept, labels, values };
+    latest.current = { focus, kept, labels, values, onPick, onHover };
     handle.current?.setFocus(focus);
     handle.current?.setKept(kept);
-  }, [focus, kept, labels, values]);
+  }, [focus, kept, labels, values, onPick, onHover]);
 
   useEffect(() => {
     const surface = canvas.current;
@@ -50,7 +55,15 @@ export function Model({
           .then(async ({ mountModel }) => {
             if (gone) return;
             const { labels, values } = latest.current;
-            const made = await mountModel(surface, name, { rtl: locale === "ar", labels, values });
+            const made = await mountModel(
+              surface,
+              name,
+              { rtl: locale === "ar", labels, values },
+              latest.current.onPick && {
+                onPick: (index) => latest.current.onPick?.(index),
+                onHover: (index) => latest.current.onHover?.(index),
+              },
+            );
             if (gone) return made.dispose();
             handle.current = made;
             made.setFocus(latest.current.focus);

@@ -15,7 +15,20 @@ type Slot = {
   turn: number;
   spin: number;
   held: boolean;
+  /** In a dialog. While one is open, the models behind it rest. */
+  front: boolean;
+  asked: number;
+  hover: number;
+  /** Where the pointer is on the canvas, waiting to be tested against the model. */
+  probe?: THREE.Vector2;
+  events: ModelEvents;
   tilt: THREE.Vector2;
+};
+
+export type ModelEvents = {
+  /** A tap or click, not a drag. Models without separate parts always answer 0. */
+  onPick?: (index: number) => void;
+  onHover?: (index: number) => void;
 };
 
 export type ModelHandle = {
@@ -94,6 +107,27 @@ function aim(slot: Slot, dt: number) {
   camera.lookAt(x, y, z);
 }
 
+const caster = new THREE.Raycaster();
+/** Which part of the model is under this point of the canvas, or -1. */
+function find(slot: Slot, point: THREE.Vector2) {
+  const { picks } = slot.model;
+  if (!picks) return 0;
+  caster.setFromCamera(point, slot.camera);
+  const [hit] = caster.intersectObjects(picks, true);
+  for (let object: THREE.Object3D | null = hit?.object ?? null; object; object = object.parent) {
+    const index = picks.indexOf(object);
+    if (index >= 0) return index;
+  }
+  return -1;
+}
+
+function hover(slot: Slot, index: number) {
+  slot.canvas.style.cursor = index >= 0 && slot.events.onPick ? "pointer" : "";
+  if (index === slot.hover) return;
+  slot.hover = index;
+  slot.events.onHover?.(index);
+}
+
 let last = 0;
 function tick(now: number) {
   running = 0;
@@ -107,8 +141,9 @@ function tick(now: number) {
     paintNight(night);
   }
   let again = night !== target;
+  const covered = [...slots].some((slot) => slot.front);
   for (const slot of slots) {
-    if (!slot.visible || !slot.canvas.width) continue;
+    if (!slot.visible || !slot.canvas.width || (covered && !slot.front)) continue;
     if (calm.matches && !slot.dirty && !slot.held && !again) continue;
     slot.dirty = false;
     again ||= !calm.matches || slot.held;
@@ -116,6 +151,7 @@ function tick(now: number) {
     slot.started ||= now;
     frame.time += calm.matches ? 0 : dt;
     frame.seen = calm.matches ? 60 : (now - slot.started) / 1000;
+    frame.focus = slot.asked >= 0 ? slot.asked : model.picks ? slot.hover : -1;
     model.update?.(frame);
     aim(slot, dt);
     const { width: w, height: h } = canvas;
@@ -123,6 +159,12 @@ function tick(now: number) {
     gl.setViewport(0, 0, w, h);
     gl.setScissor(0, 0, w, h);
     gl.render(scene, slot.camera);
+    if (slot.probe) {
+      const index = find(slot, slot.probe);
+      slot.probe = undefined;
+      if (index !== slot.hover) slot.dirty = again = true;
+      hover(slot, index);
+    }
     slot.pen.clearRect(0, 0, w, h);
     slot.pen.drawImage(gl.domElement, 0, height - h, w, h, 0, 0, w, h);
   }
@@ -134,7 +176,7 @@ function wake() {
   running = requestAnimationFrame(tick);
 }
 
-export async function mountModel(canvas: HTMLCanvasElement, name: ModelName, context: ModelContext): Promise<ModelHandle> {
+export async function mountModel(canvas: HTMLCanvasElement, name: ModelName, context: ModelContext, events: ModelEvents = {}): Promise<ModelHandle> {
   const gl = getRenderer();
   const pen = canvas.getContext("2d");
   if (!pen) throw new Error("No 2D canvas");
@@ -169,28 +211,60 @@ export async function mountModel(canvas: HTMLCanvasElement, name: ModelName, con
     turn: 0,
     spin: 0,
     held: false,
+    front: Boolean(canvas.closest('[role="dialog"]')),
+    asked: -1,
+    hover: -1,
+    events,
     tilt: new THREE.Vector2(),
   };
   slots.add(slot);
   await gl.compileAsync(scene, slot.camera);
 
+  const locate = (event: PointerEvent) => {
+    const box = canvas.getBoundingClientRect();
+    return new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
+  };
+  let travel = 0;
   const onDown = (event: PointerEvent) => {
     slot.held = true;
+    travel = 0;
     canvas.setPointerCapture(event.pointerId);
     wake();
   };
   const onMove = (event: PointerEvent) => {
-    if (!slot.held) return;
+    if (!slot.held) {
+      if (events.onPick && event.pointerType === "mouse") {
+        slot.probe = locate(event);
+        slot.dirty = true;
+        wake();
+      }
+      return;
+    }
+    travel += Math.abs(event.movementX) + Math.abs(event.movementY);
+    if (travel < 6) return;
     slot.turn += event.movementX * 0.008;
     slot.spin = event.movementX * 0.25;
   };
-  const onUp = () => {
+  const onUp = (event: PointerEvent) => {
     slot.held = false;
+    if (travel >= 6 || event.button !== 0) return;
+    const index = find(slot, locate(event));
+    if (index >= 0) events.onPick?.(index);
+  };
+  const onCancel = () => {
+    slot.held = false;
+  };
+  const onLeave = () => {
+    slot.probe = undefined;
+    hover(slot, -1);
+    slot.dirty = true;
+    wake();
   };
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerup", onUp);
-  canvas.addEventListener("pointercancel", onUp);
+  canvas.addEventListener("pointercancel", onCancel);
+  canvas.addEventListener("pointerleave", onLeave);
 
   const size = new ResizeObserver(() => measure(slot));
   size.observe(canvas);
@@ -210,7 +284,7 @@ export async function mountModel(canvas: HTMLCanvasElement, name: ModelName, con
   };
   return {
     setFocus: (index) => {
-      slot.frame.focus = index;
+      slot.asked = index;
       touch();
     },
     setKept: (kept) => {
@@ -219,12 +293,15 @@ export async function mountModel(canvas: HTMLCanvasElement, name: ModelName, con
     },
     dispose: () => {
       slots.delete(slot);
+      for (const other of slots) other.dirty = true;
+      wake();
       size.disconnect();
       view.disconnect();
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
-      canvas.removeEventListener("pointercancel", onUp);
+      canvas.removeEventListener("pointercancel", onCancel);
+      canvas.removeEventListener("pointerleave", onLeave);
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh || object instanceof THREE.Line) object.geometry.dispose();
         if (object instanceof THREE.Mesh || object instanceof THREE.Sprite) {

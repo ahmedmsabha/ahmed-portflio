@@ -5,6 +5,7 @@ import { almulhim, builds, earlier, roles, skills, type ProjectTag } from "@/dat
 import { Section, TextLink } from "@/components/section";
 import { Model } from "@/components/model";
 import { WorkCard } from "@/components/sections/research";
+import { useViewer } from "@/components/viewer-context";
 import { useCopy } from "@/i18n/use-copy";
 
 type Filter = "all" | ProjectTag;
@@ -27,6 +28,7 @@ const loadMotion = () =>
 
 function Earlier() {
   const { ui, tx } = useCopy();
+  const { openWork } = useViewer();
   const calm = useReducedMotion();
   const [filter, setFilter] = useState<Filter>("all");
   const [focus, setFocus] = useState(-1);
@@ -61,7 +63,8 @@ function Earlier() {
           ))}
         </div>
       </div>
-      <Model name="shelf" label={ui.shelfLabel} focus={focus} kept={kept} className="model-shelf mt-8" />
+      <Model name="shelf" label={ui.shelfLabel} focus={focus} kept={kept} onPick={(index) => openWork(earlier[index].name)} onHover={setFocus} className="model-shelf mt-8" />
+      <p className="mt-3 text-center text-sm text-muted-foreground">{focus >= 0 ? earlier[focus].name : ui.shelfHint}</p>
       <m.ul layout={!calm} className="mt-8 grid gap-x-12 md:grid-cols-2">
         <AnimatePresence mode="popLayout" initial={false}>
           {visible.map((project) => (
@@ -79,7 +82,11 @@ function Earlier() {
               onBlur={() => setFocus(-1)}
             >
               <div className="flex items-baseline justify-between gap-4">
-                <h4 className="text-lg font-semibold">{project.name}</h4>
+                <h4 className="text-lg font-semibold">
+                  <button type="button" className="text-link min-h-11 text-start font-semibold" onClick={() => openWork(project.name)}>
+                    {project.name}
+                  </button>
+                </h4>
                 {project.href ? (
                   <span className="shrink-0">
                     <TextLink href={project.href}>{ui.viewCode}</TextLink>
@@ -97,11 +104,12 @@ function Earlier() {
 
 export function Engineering() {
   const { ui, tx } = useCopy();
+  const { openWork } = useViewer();
   return (
     <Section id="engineering" title={ui.engineeringTitle} intro={ui.engineeringIntro}>
       <article className="sea-panel">
         <figure>
-          <Model name="devices" label={ui.devicesLabel} className="model-panel" />
+          <Model name="devices" label={ui.devicesLabel} onPick={() => openWork(almulhim.name)} className="model-panel" />
           <figcaption className="mt-3 max-w-[70ch] text-sm opacity-80">{ui.devicesNote}</figcaption>
         </figure>
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
@@ -109,6 +117,10 @@ export function Engineering() {
             <h3 className="text-4xl font-semibold tracking-tight md:text-5xl rtl:tracking-normal">{tx(almulhim.name)}</h3>
             <p className="mt-3 text-sm opacity-80">{tx(almulhim.role)}</p>
             <p className="mt-6 max-w-[52ch]">{tx(almulhim.summary)}</p>
+            <button type="button" className="text-link mt-4 min-h-11" onClick={() => openWork(almulhim.name)}>
+              {ui.openThis}
+              <span className="sr-only">: {tx(almulhim.name)}</span>
+            </button>
           </div>
           <div className="grid content-between gap-8">
             <dl className="flex flex-wrap gap-x-10 gap-y-5">

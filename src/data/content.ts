@@ -30,19 +30,6 @@ export const degrees = [
   },
 ];
 
-export const modules = [
-  { name: s("Calculus II", "تفاضل وتكامل 2"), mark: 100 },
-  { name: s("Calculus I", "تفاضل وتكامل 1"), mark: 99 },
-  { name: s("Probability Theory and Statistics", "نظرية الاحتمالات والإحصاء"), mark: 98 },
-  { name: s("Digital Image Processing", "معالجة الصور الرقمية"), mark: 96 },
-  { name: s("Signals and Linear Systems", "الإشارات والأنظمة الخطية"), mark: 96 },
-  { name: s("Database Management Systems", "أنظمة إدارة قواعد البيانات"), mark: 95 },
-  { name: s("Linear Algebra", "الجبر الخطي"), mark: 92 },
-  { name: s("Data Structures and Algorithms", "هياكل البيانات والخوارزميات"), mark: 91 },
-  { name: s("Embedded Systems", "الأنظمة المدمجة"), mark: 91 },
-  { name: s("Deep Learning for Vision Systems", "التعلم العميق لأنظمة الرؤية"), mark: 86 },
-];
-
 export type Work = {
   model: ModelName;
   /** What the model shows, for people who can’t see it. */

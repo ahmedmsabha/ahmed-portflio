@@ -3,8 +3,10 @@ import { books, guides } from "./study";
 import { beads, copilot, drone, map, relay, shore, tracking } from "./research";
 import { crossing, devices, house } from "./products";
 import { shelf } from "./shelf";
+import { bookcase, openbook } from "./library";
+import { scores, signal, windowed } from "./window";
 
-export const builders = { books, guides, map, beads, relay, shore, drone, copilot, tracking, devices, house, crossing, shelf } satisfies Record<
+export const builders = { books, guides, map, beads, relay, shore, drone, copilot, tracking, devices, house, crossing, shelf, bookcase, openbook, window: windowed, scores, signal } satisfies Record<
   string,
   (context: ModelContext) => Model | Promise<Model>
 >;

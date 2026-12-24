@@ -27,6 +27,13 @@ The hero runs the line fitting from [shoreline-tracker](https://github.com/ahmed
 - `stage.ts` holds one WebGL renderer for the whole page. It draws each visible model and copies it to that model's own canvas.
 - `kit.ts` has the shared materials, the day and night colours and the basic shapes.
 - `builders.ts` maps each name to its model. A project picks one with `model` in `src/data/content.ts`, and describes it in `shows` for screen readers.
+- `library.ts` holds the bookcase and the book that opens. `motifs.ts` holds the figure that stands up out of each book.
+- `window.ts` holds the window a project opens in. A project shows a screenshot from `public/work/shots/`, or a drawing when there is no screenshot worth showing.
+
+Clicking a book or an object calls `onPick` on `<Model>`, and `src/components/viewer.tsx` opens the window. Everything that opens by clicking a model also has a button in the text, for keyboards and screen readers.
+
+- Courses are in `src/data/courses.ts`, copied from the two transcripts. To add one, add a line with its term, code, mark, field, figure and name.
+- What each project's window says is in `src/data/works.ts`.
 - `gaza.ts` is real data from the MedRelay map: OCHA boundaries and 2026 rates for acute watery diarrhoea.
 - The Almulhim screens in `public/work/` are the unreleased version with demo data.
 

@@ -14,7 +14,7 @@ const triangle = (r: number, depth: number, material: THREE.Material) =>
   shade(new THREE.Mesh(new THREE.CylinderGeometry(r, r, depth, 3).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), material));
 
 /** One object for each project in `earlier`, in the same order. Every object stands on y = 0. */
-const things: (() => THREE.Object3D)[] = [
+export const things: (() => THREE.Object3D)[] = [
   // Academic Compass
   () => {
     const needle = group(shade(new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.46, 4).translate(0, 0.23, 0), paint.signal)), shade(new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.46, 4).rotateX(Math.PI).translate(0, -0.23, 0), paint.ink)));
@@ -115,7 +115,10 @@ export function shelf(): Model {
   const boards = group();
   const items = things.map((make, i) => {
     const thing = make();
-    const holder = group(thing);
+    // Thin things like the pen are hard to tap, so each has an unseen box around it.
+    const reach = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 0.8).translate(0, 0.7, 0));
+    reach.visible = false;
+    const holder = group(thing, reach);
     root.add(holder);
     return { holder, scale: 0, lift: 0, turn: 0, order: i };
   });
@@ -133,6 +136,7 @@ export function shelf(): Model {
   };
   return {
     root,
+    picks: items.map((item) => item.holder),
     fit: [6.1, 2.1],
     center: [0, 1.5, 0],
     yaw: 0,
