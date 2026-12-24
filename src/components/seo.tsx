@@ -1,5 +1,5 @@
 import { Head } from "vite-react-ssg";
-import { almulhim, projects, schools } from "@/data/content";
+import { classifier, degrees, diseaseMap, research } from "@/data/content";
 import { site, siteUrl } from "@/data/site";
 import { useCopy } from "@/i18n/use-copy";
 
@@ -7,7 +7,7 @@ export function Seo() {
   const { locale, ui, tx } = useCopy();
   const path = locale === "ar" ? "/ar" : "/";
   const canonical = `${siteUrl}${path}`;
-  const name = `${ui.heroFirst} ${ui.heroLast}`;
+  const name = ui.name;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -23,15 +23,15 @@ export function Seo() {
           addressLocality: locale === "ar" ? "غزة" : "Gaza",
           addressCountry: "PS",
         },
-        affiliation: schools.map((school) => ({
+        affiliation: degrees.slice(0, 2).map((degree) => ({
           "@type": "CollegeOrUniversity",
-          name: tx(school.school),
+          name: tx(degree.school),
         })),
         sameAs: [site.github, site.linkedin],
         knowsAbout:
           locale === "ar"
-            ? ["تطوير الويب", "تطوير الموبايل", "تعلّم الآلة", "كتابة القصص"]
-            : ["Web development", "Mobile development", "Machine learning", "Fiction writing"],
+            ? ["تعلّم الآلة", "الرؤية الحاسوبية", "الفرز الطبي", "تطوير الويب"]
+            : ["Machine learning", "Computer vision", "Medical triage", "Web development"],
       },
       {
         "@type": "WebSite",
@@ -42,10 +42,10 @@ export function Seo() {
       },
       {
         "@type": "ItemList",
-        itemListElement: [almulhim, ...projects].map((project, index) => ({
+        itemListElement: [diseaseMap, classifier, ...research].map((project, index) => ({
           "@type": "ListItem",
           position: index + 1,
-          name: project.name,
+          name: tx(project.name),
           url: project.href,
         })),
       },

@@ -2,54 +2,174 @@ export type Text = { en: string; ar: string };
 
 const s = (en: string, ar: string): Text => ({ en, ar });
 
-export const schools = [
+/* Source of truth: the Cambridge MPhil ACS CV, December 2026. */
+
+export const degrees = [
   {
-    degree: s("B.Sc. Computer Engineering", "بكالوريوس هندسة حاسوب"),
+    degree: s("B.Sc. Computer Engineering", "بكالوريوس هندسة الحاسوب"),
     school: s("Islamic University of Gaza", "الجامعة الإسلامية بغزة"),
-    dates: s("Sep 2022 — Present", "أيلول 2022 — حتى الآن"),
-    note: s("In progress", "قيد الدراسة"),
+    dates: s("Sep 2022 to Jan 2027 (expected)", "أيلول 2022 إلى كانون الثاني 2027 (متوقع)"),
+    result: "95.27/100",
+    note: s("Cumulative average, ranked 1st in my cohort.", "المعدل التراكمي، والأول على دفعتي."),
   },
   {
-    degree: s("B.Sc. Computer Science", "بكالوريوس علوم حاسوب"),
-    school: s("University of the People", "جامعة الشعب"),
-    dates: s("Jan 2025 — Present", "كانون الثاني 2025 — حتى الآن"),
-    note: s("In progress", "قيد الدراسة"),
-  },
-];
-
-export const awards = [
-  {
-    title: s("First in the Engineering Faculty", "الأول على كلية الهندسة"),
-    org: s("Islamic University of Gaza", "الجامعة الإسلامية بغزة"),
-    year: "2023",
+    degree: s("B.Sc. Computer Science", "بكالوريوس علوم الحاسوب"),
+    school: s("University of the People, online", "جامعة الشعب، عن بُعد"),
+    dates: s("Jan 2025 to present", "كانون الثاني 2025 إلى الآن"),
+    result: "3.92/4.00",
+    note: s("CGPA. President’s List, Term 5, 2025–2026.", "المعدل التراكمي. قائمة الرئيس، الفصل الخامس 2025–2026."),
   },
   {
-    title: s("First at school, 20th in Gaza", "الأول على المدرسة، والعشرون في غزة"),
-    org: s("Tawjihi examinations", "امتحان التوجيهي"),
-    year: "2022",
-  },
-  {
-    title: s("Youngest developer at the hackathon", "أصغر مطوّر في الهاكاثون"),
-    org: s("Medical Solutions — GDG Gaza", "حلول طبية — GDG غزة"),
-    year: "2018",
+    degree: s("Tawjihi, secondary school certificate", "الثانوية العامة (التوجيهي)"),
+    school: s("Al Mutanabi Secondary Boys School", "مدرسة المتنبي الثانوية للبنين"),
+    dates: s("2022", "2022"),
+    result: "99.3",
+    note: s("First in the school and 20th in Gaza.", "الأول على المدرسة والعشرون على غزة."),
   },
 ];
 
-export const skillBands = [
+export const modules = [
+  { name: s("Calculus II", "تفاضل وتكامل 2"), mark: 100 },
+  { name: s("Calculus I", "تفاضل وتكامل 1"), mark: 99 },
+  { name: s("Probability Theory and Statistics", "نظرية الاحتمالات والإحصاء"), mark: 98 },
+  { name: s("Digital Image Processing", "معالجة الصور الرقمية"), mark: 96 },
+  { name: s("Signals and Linear Systems", "الإشارات والأنظمة الخطية"), mark: 96 },
+  { name: s("Database Management Systems", "أنظمة إدارة قواعد البيانات"), mark: 95 },
+  { name: s("Linear Algebra", "الجبر الخطي"), mark: 92 },
+  { name: s("Data Structures and Algorithms", "هياكل البيانات والخوارزميات"), mark: 91 },
+  { name: s("Embedded Systems", "الأنظمة المدمجة"), mark: 91 },
+  { name: s("Deep Learning for Vision Systems", "التعلم العميق لأنظمة الرؤية"), mark: 86 },
+];
+
+export type Work = {
+  name: Text;
+  dates: Text;
+  /** What state the work is really in. Shown on the page, never hidden. */
+  status: Text;
+  summary: Text;
+  stack: string[];
+  href?: string;
+};
+
+export const diseaseMap: Work = {
+  name: s("Gaza Disease & Care Map", "خريطة الأمراض والرعاية في غزة"),
+  dates: s("Nov 2026", "تشرين الثاني 2026"),
+  status: s("Live. Shows suspected cases only.", "منشورة. تعرض الحالات المشتبه بها فقط."),
+  summary: s(
+    "A public map, in Arabic and English, of 17 notifiable non-injury conditions in Gaza from 2024 to 2026. The data comes from WHO/MoH EWARS, WHO HeRAMS and OCHA boundaries. I wrote the pipeline that cleans it, and 70 tests that check the numbers against the published totals.",
+    "خريطة عامة بالعربية والإنجليزية لـ17 مرضًا واجب التبليغ من غير الإصابات، في غزة من 2024 إلى 2026. البيانات من نظام EWARS لمنظمة الصحة العالمية ووزارة الصحة، ومن HeRAMS، وحدود OCHA. كتبت خط المعالجة الذي ينظّفها، و70 اختبارًا يطابق الأرقام مع المجاميع المنشورة.",
+  ),
+  stack: ["Python", "SQLite", "JavaScript", "Leaflet"],
+  href: "https://ahmedmsabha.github.io/medrelay/",
+};
+
+export const classifier: Work = {
+  name: s("Breast cancer classifier", "مصنّف سرطان الثدي"),
+  dates: s("Jul to Aug 2026", "تموز إلى آب 2026"),
+  status: s("Training project on the Wisconsin dataset. Not clinical.", "مشروع تدريبي على بيانات ويسكونسن. ليس للاستخدام السريري."),
+  summary: s(
+    "I compared five classifiers on 569 rows, with a stratified 80/20 split, cross-validated tuning and F1-optimised thresholds. XGBoost came out best: test F1 0.988 on the malignant class, precision 1.00, recall 0.976.",
+    "قارنت خمسة مصنّفات على 569 صفًا، بتقسيم طبقي 80/20 وضبط بالتحقق المتقاطع وعتبات محسّنة لمقياس F1. تفوّق XGBoost: بلغ F1 للاختبار 0.988 على الصنف الخبيث، بدقة 1.00 واستدعاء 0.976.",
+  ),
+  stack: ["Python", "scikit-learn", "XGBoost", "Streamlit"],
+  href: "https://github.com/ahmedmsabha/ai-camp",
+};
+
+export const research: Work[] = [
   {
-    title: s("AI & ML", "الذكاء الاصطناعي"),
-    status: s("Growing into", "أتجه إليه"),
-    items: ["Python", "pandas", "scikit-learn", "Streamlit", "FastAPI", "Gemini", "pgvector"],
+    name: s("MedRelay", "MedRelay"),
+    dates: s("Nov 2026 to present", "تشرين الثاني 2026 إلى الآن"),
+    status: s("Design stage. A FastAPI skeleton, no models trained yet.", "مرحلة التصميم. هيكل FastAPI، ولم يُدرَّب أي نموذج بعد."),
+    summary: s(
+      "A pipeline that will turn a patient’s Arabic voice message into a short written summary for a doctor, with symptoms and warning signs highlighted. Rule-based checks run before any model, so an urgent case reaches a doctor even if the model is wrong. The doctor makes every clinical decision.",
+      "خط معالجة سيحوّل رسالة المريض الصوتية بالعربية إلى ملخص مكتوب قصير للطبيب، مع إبراز الأعراض وعلامات الخطر. تعمل فحوص مبنية على قواعد قبل أي نموذج، فتصل الحالة العاجلة إلى الطبيب حتى لو أخطأ النموذج. كل قرار سريري يتخذه الطبيب.",
+    ),
+    stack: ["Python", "FastAPI"],
+    href: "https://github.com/ahmedmsabha/medrelay",
   },
   {
-    title: s("Web", "الويب"),
-    status: s("Current and formal", "حالي وأساسي"),
-    items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Node.js", "NestJS", "Prisma", "PostgreSQL"],
+    name: s("Shoreline tracker for sea video", "متتبّع خط الشاطئ في فيديو البحر"),
+    dates: s("Apr to Jun 2026", "نيسان إلى حزيران 2026"),
+    status: s("Checked by eye. No labelled evaluation yet.", "فُحص بالعين. لا تقييم على بيانات موسومة بعد."),
+    summary: s(
+      "The project at the top of this page. Four versions, from Canny edges with a least-squares line to HSV colour masks with RANSAC and robust Welsch fitting. The fourth stays steady under camera motion and breaking waves.",
+      "المشروع الذي تراه أعلى الصفحة. أربعة إصدارات، من حواف Canny مع خط المربعات الصغرى إلى أقنعة ألوان HSV مع RANSAC ومطابقة Welsch المتينة. يبقى الإصدار الرابع ثابتًا مع حركة الكاميرا وتكسّر الموج.",
+    ),
+    stack: ["Python", "OpenCV", "scikit-learn"],
+    href: "https://github.com/ahmedmsabha/shoreline-tracker",
   },
   {
-    title: s("Mobile", "الموبايل"),
-    status: s("Product craft", "صنعة المنتج"),
-    items: ["React Native", "Expo", "NativeWind"],
+    name: s("Drone-edge AI for medical triage", "ذكاء طرفي بالطائرات المسيّرة للفرز الطبي"),
+    dates: s("Feb to Mar 2026", "شباط إلى آذار 2026"),
+    status: s("Proposal only. Not built, not published.", "مقترح فقط. لم يُبنَ ولم يُنشر."),
+    summary: s(
+      "I proposed the idea and led a team of four in writing a proposal for a low-cost, offline-first triage system that combines drones and edge AI, for areas where the network can’t be relied on.",
+      "طرحت الفكرة وقدت فريقًا من أربعة في كتابة مقترح لنظام فرز منخفض الكلفة يعمل دون اتصال، ويجمع الطائرات المسيّرة والذكاء الطرفي للمناطق التي لا يُعتمد على شبكاتها.",
+    ),
+    stack: [],
+  },
+  {
+    name: s("Academic research copilot", "مساعد البحث الأكاديمي"),
+    dates: s("Aug 2026", "آب 2026"),
+    status: s("Training project.", "مشروع تدريبي."),
+    summary: s(
+      "Chat with history, PDF answers that cite the file and page, an agent that can call tools, and a lab for comparing prompt versions.",
+      "محادثة تحفظ السجل، وإجابات من ملفات PDF تذكر الملف والصفحة، ووكيل يستدعي أدوات، ومختبر لمقارنة نسخ الأوامر.",
+    ),
+    stack: ["Next.js", "FastAPI", "Gemini", "pgvector", "Docker"],
+    href: "https://github.com/ahmedmsabha/academic-research-copilot",
+  },
+  {
+    name: s("People detection and tracking", "كشف الأشخاص وتتبّعهم"),
+    dates: s("Autumn 2025", "خريف 2025"),
+    status: s("Course project, Deep Learning for Vision Systems.", "مشروع مساق التعلم العميق لأنظمة الرؤية."),
+    summary: s(
+      "Detected people with YOLO and followed them across video frames with DeepSORT.",
+      "كشفت الأشخاص بـYOLO وتتبّعتهم عبر إطارات الفيديو بـDeepSORT.",
+    ),
+    stack: ["Python", "YOLO", "DeepSORT"],
+  },
+];
+
+export const almulhim = {
+  name: s("Almulhim", "الملهم"),
+  role: s("Platform developer and student support coordinator, 2026 to present", "مطوّر المنصة ومنسّق دعم الطلبة، 2026 إلى الآن"),
+  summary: s(
+    "The online learning platform of a private physics teacher in Gaza, for Tawjihi (Grade 12) students. I built it and I run it: four apps on one NestJS API. I also answer students on Telegram and handle enrolment.",
+    "منصة تعليمية لمدرّس فيزياء خاص في غزة، لطلبة التوجيهي. بنيتها وأشغّلها: أربعة تطبيقات على واجهة NestJS واحدة. وأجيب الطلبة على تلغرام وأتابع طلبات التسجيل.",
+  ),
+  next: s(
+    "In progress, not released: offline use and lighter downloads for weak internet and old devices, a staging environment, and a study assistant that answers lesson questions and points to the PDF page and video time.",
+    "قيد العمل ولم يصدر بعد: استخدام دون اتصال وتنزيلات أخف للإنترنت الضعيف والأجهزة القديمة، وبيئة تجريبية قبل أي إصدار، ومساعد دراسي يجيب عن أسئلة الدرس ويشير إلى صفحة الـPDF ووقت الفيديو.",
+  ),
+  figures: [
+    { value: "5,300+", label: s("registered students", "طالب مسجّل") },
+    { value: "4,500", label: s("subscribers, approximately", "مشترك تقريبًا") },
+  ],
+  apps: [s("Web", "ويب"), s("Desktop", "سطح المكتب"), s("Mobile", "موبايل"), s("Admin", "الإدارة")],
+  stack: ["Next.js", "React Native", "NestJS", "PostgreSQL", "Cloudflare R2"],
+};
+
+export const builds: Work[] = [
+  {
+    name: s("HomeX", "HomeX"),
+    dates: s("2026 to present", "2026 إلى الآن"),
+    status: s("Final-year capstone, team of three. In progress.", "مشروع التخرج، فريق من ثلاثة. قيد العمل."),
+    summary: s(
+      "A home-services marketplace. I do the web front end, the NestJS backend, the database design and the admin dashboard.",
+      "سوق للخدمات المنزلية. أتولى واجهة الويب، والخادم بـNestJS، وتصميم قاعدة البيانات، ولوحة الإدارة.",
+    ),
+    stack: ["Next.js", "NestJS", "Prisma", "PostgreSQL"],
+  },
+  {
+    name: s("Traffic-light controller", "متحكّم إشارة المرور"),
+    dates: s("Jul to Sep 2026", "تموز إلى أيلول 2026"),
+    status: s("Digital system design field training, IUG.", "تدريب ميداني في تصميم الأنظمة الرقمية، الجامعة الإسلامية."),
+    summary: s(
+      "Designed and simulated a finite-state machine in SystemVerilog, with a testbench and waveform verification.",
+      "صمّمت وحاكيت آلة حالات محدودة بـSystemVerilog، مع منصة اختبار وتحقق من الموجات.",
+    ),
+    stack: ["SystemVerilog"],
   },
 ];
 
@@ -63,47 +183,7 @@ export type Project = {
   href?: string;
 };
 
-export const almulhim: Project = {
-  name: "Almulhim",
-  summary: s(
-    "A Tawjihi learning platform for Palestine, built as one product with four apps on a single NestJS API: a Next.js marketing site, a Next.js teacher dashboard, an Expo student app for iOS, Android, and web, and the API. Lessons follow a unit, chapter, and lesson tree. Teachers review subscriptions, Gemini checks payment receipts, and media is delivered with short-lived signed URLs on Cloudflare R2. The apps are siblings in one system workspace, sharing the API, Clerk, Prisma Postgres, and PostHog — the case I use for multi-app work.",
-    "منصة تعليمية للتوجيهي في فلسطين، منتج واحد من أربعة تطبيقات على واجهة NestJS واحدة: موقع تعريفي بـ Next.js، ولوحة للمعلم بـ Next.js، وتطبيق طالب بـ Expo لـ iOS وأندرويد والويب، والواجهة نفسها. الدروس شجرة: وحدة، ثم فصل، ثم درس. يراجع المعلمون الاشتراكات، ويراجع Gemini إيصالات الدفع، وتُسلَّم الوسائط بروابط موقّعة قصيرة على Cloudflare R2. التطبيقات أشقاء في مساحة عمل واحدة تشارك الواجهة وClerk وPrisma Postgres وPostHog. هذه هي الحالة التي أستشهد بها للعمل متعدد التطبيقات.",
-  ),
-  tags: ["web", "mobile"],
-  stack: ["Next.js", "Expo", "NestJS", "Prisma", "Clerk", "Cloudflare R2", "Gemini"],
-};
-
-export const projects: Project[] = [
-  {
-    name: "Academic Research Copilot",
-    summary: s(
-      "A study build of an academic assistant: chat with history, PDF retrieval that cites the file and page, a tool-calling agent, and a prompt lab. Next.js in front, FastAPI and Gemini behind it, vectors in Postgres with pgvector.",
-      "بناء دراسي لمساعد أكاديمي: محادثة بتاريخ، واسترجاع من PDF يذكر اسم الملف والصفحة، ووكيل يستدعي أدوات، ومختبر أوامر. Next.js في الواجهة، وFastAPI وGemini في الخلف، والمتجهات في Postgres مع pgvector.",
-    ),
-    tags: ["ai", "web"],
-    stack: ["Next.js", "FastAPI", "Gemini", "pgvector"],
-    href: "https://github.com/ahmedmsabha/academic-research-copilot",
-  },
-  {
-    name: "Wisconsin Breast Cancer Classifier",
-    summary: s(
-      "My first end-to-end model. It classifies benign and malignant cases on the Wisconsin diagnostic set, 569 rows. A tuned gradient boosting model reached a test F1 of 0.9756 on the malignant class. Streamlit wraps the saved model. This is training work, not a clinical product.",
-      "أول نموذج أبنيه من البداية إلى النهاية. يصنّف الحالات الحميدة والخبيثة على مجموعة ويسكونسن التشخيصية، 569 صفًا. بلغ نموذج تعزيز متدرّج مضبوط مقياس F1 للاختبار 0.9756 على الصنف الخبيث. Streamlit يغلّف النموذج المحفوظ. هذا تدريب، وليس منتجًا سريريًا.",
-    ),
-    tags: ["ai"],
-    stack: ["Python", "scikit-learn", "Streamlit"],
-    href: "https://github.com/ahmedmsabha/ai-camp",
-  },
-  {
-    name: "Global Temperature Dashboard",
-    summary: s(
-      "A Streamlit dashboard of global temperature anomalies from 1850, comparing NOAA GCAG and NASA GISTEMP. Built to practice pandas, cached loads, and Plotly.",
-      "لوحة Streamlit لشذوذ الحرارة العالمية منذ 1850، تقارن GCAG من NOAA وGISTEMP من NASA. بُنيت للتدرّب على pandas والتحميل المخزَّن وPlotly.",
-    ),
-    tags: ["ai"],
-    stack: ["Python", "pandas", "Plotly", "Streamlit"],
-    href: "https://github.com/ahmedmsabha/ai-camp",
-  },
+export const earlier: Project[] = [
   {
     name: "Academic Compass",
     summary: s(
@@ -113,16 +193,6 @@ export const projects: Project[] = [
     tags: ["web"],
     stack: ["Next.js", "Prisma", "PostgreSQL"],
     href: "https://github.com/ahmedmsabha/study-abraod-notebook",
-  },
-  {
-    name: "Rankify",
-    summary: s(
-      "A resume scanner that reads a CV and returns practical notes for applicant tracking systems.",
-      "ماسح سيرة يقرأ الـ CV ويعيد ملاحظات عملية لأنظمة تتبّع المتقدمين.",
-    ),
-    tags: ["web", "ai"],
-    stack: ["React"],
-    href: "https://github.com/ahmedmsabha/Rankify",
   },
   {
     name: "Vidly",
@@ -155,6 +225,16 @@ export const projects: Project[] = [
     href: "https://github.com/ahmedmsabha/broadify",
   },
   {
+    name: "Rankify",
+    summary: s(
+      "A resume scanner that reads a CV and returns practical notes for applicant tracking systems.",
+      "ماسح سيرة يقرأ الـ CV ويعيد ملاحظات عملية لأنظمة تتبّع المتقدمين.",
+    ),
+    tags: ["web", "ai"],
+    stack: ["React"],
+    href: "https://github.com/ahmedmsabha/Rankify",
+  },
+  {
     name: "Tell Me a Story",
     summary: s(
       "A children's story generator with illustrations. It comes out of my fiction writing: software for making stories, not a published book.",
@@ -174,13 +254,14 @@ export const projects: Project[] = [
     stack: ["React", "Gemini"],
   },
   {
-    name: "Staff System",
+    name: "Global Temperature Dashboard",
     summary: s(
-      "Responsive interface work for Areisto's staff application. Engagement on the screens I touched moved about 20%.",
-      "عمل واجهات متجاوبة لتطبيق الموظفين في Areisto. ارتفع التفاعل على الشاشات التي لمستها نحو 20٪.",
+      "A Streamlit dashboard of global temperature anomalies from 1850, comparing NOAA GCAG and NASA GISTEMP. Built to practice pandas, cached loads, and Plotly.",
+      "لوحة Streamlit لشذوذ الحرارة العالمية منذ 1850، تقارن GCAG من NOAA وGISTEMP من NASA. بُنيت للتدرّب على pandas والتحميل المخزَّن وPlotly.",
     ),
-    tags: ["web"],
-    stack: ["Next.js", "React", "Redux"],
+    tags: ["ai"],
+    stack: ["Python", "pandas", "Plotly", "Streamlit"],
+    href: "https://github.com/ahmedmsabha/ai-camp",
   },
   {
     name: "Dishify",
@@ -221,76 +302,175 @@ export const projects: Project[] = [
   },
 ];
 
-export const experience = [
+export const roles = [
   {
     role: s("AI & Data Science Trainee", "متدرّب ذكاء اصطناعي وعلم بيانات"),
-    org: s("Code Center for Training and Development", "مركز الكود للتدريب والتطوير"),
-    kind: s("Internship", "تدريب"),
-    dates: s("Jul 2026 — Sep 2026", "تموز 2026 — أيلول 2026"),
-    place: s("Gaza · Remote", "غزة · عن بُعد"),
+    org: s("Code Center for Training and Development, Gaza", "مركز الكود للتدريب والتطوير، غزة"),
+    dates: s("Jul to Sep 2026", "تموز إلى أيلول 2026"),
     summary: s(
-      "Supervised by Eng. Anas Mushtaha. Collected, cleaned, and prepared datasets for analysis.",
-      "بإشراف م. أنس مشتهى. جمعت البيانات ونظّفتها وجهّزتها للتحليل.",
+      "Cleaned and analysed data, trained and evaluated models, and built LLM applications that can call tools.",
+      "نظّفت البيانات وحلّلتها، ودرّبت نماذج وقيّمتها، وبنيت تطبيقات نماذج لغوية تستدعي أدوات.",
     ),
   },
   {
     role: s("Full Stack Engineer", "مهندس فل ستاك"),
     org: "zakey.tech",
-    kind: s("Internship", "تدريب"),
-    dates: s("Aug 2025 — Dec 2025", "آب 2025 — كانون الأول 2025"),
-    place: s("Remote", "عن بُعد"),
+    dates: s("Aug to Dec 2025", "آب إلى كانون الأول 2025"),
     summary: s(
-      "An intensive full-stack program aimed at production-grade web applications, including work with Google Gemini.",
-      "برنامج مكثف لبناء تطبيقات ويب بمستوى الإنتاج، ومنه عمل على Google Gemini.",
+      "An intensive programme on production-grade web applications, including work with Google Gemini.",
+      "برنامج مكثف في تطبيقات الويب بمستوى الإنتاج، ومنه عمل على Google Gemini.",
     ),
   },
   {
     role: s("Frontend Developer", "مطوّر واجهات"),
     org: "Areisto",
-    kind: s("Internship", "تدريب"),
-    dates: s("Jan 2025 — May 2025", "كانون الثاني 2025 — أيار 2025"),
-    place: s("Palestinian Authority · Remote", "السلطة الفلسطينية · عن بُعد"),
+    dates: s("Jan to May 2025", "كانون الثاني إلى أيار 2025"),
     summary: s(
-      "Built responsive UI for the Staff System and saw about a 20% lift in engagement on those screens.",
-      "بنيت واجهة متجاوبة لنظام الموظفين، وارتفع التفاعل على تلك الشاشات نحو 20٪.",
+      "Built the responsive Staff System interface in Next.js, React and Redux.",
+      "بنيت الواجهة المتجاوبة لنظام الموظفين بـNext.js وReact وRedux.",
     ),
   },
   {
     role: s("Full Stack Developer", "مطوّر فل ستاك"),
     org: s("Gaza Sky Geeks", "غزة سكاي غيكس"),
-    kind: s("Internship", "تدريب"),
-    dates: s("Dec 2024 — Apr 2025", "كانون الأول 2024 — نيسان 2025"),
-    place: s("Palestinian Authority · Remote", "السلطة الفلسطينية · عن بُعد"),
+    dates: s("Dec 2024 to Apr 2025", "كانون الأول 2024 إلى نيسان 2025"),
     summary: s(
-      "A capstone web application with Next.js on the front and Node.js on the API.",
-      "تطبيق ويب ختامي: Next.js في الواجهة وNode.js في الواجهة البرمجية.",
+      "Built a capstone web application with a Next.js front end and a Node.js API.",
+      "بنيت تطبيق ويب ختاميًا بواجهة Next.js وخادم Node.js.",
     ),
   },
   {
     role: s("Frontend Developer", "مطوّر واجهات"),
     org: "Work Net",
-    kind: s("Internship", "تدريب"),
-    dates: s("Jun 2024 — Nov 2024", "حزيران 2024 — تشرين الثاني 2024"),
-    place: s("Remote", "عن بُعد"),
-    summary: s(
-      "A capstone web app that scored about 95% in peer-review satisfaction. React and CSS, with a Sanad certificate.",
-      "تطبيق ويب ختامي نال نحو 95٪ في رضا مراجعة الأقران. React وCSS، مع شهادة سند.",
-    ),
+    dates: s("Jun to Nov 2024", "حزيران إلى تشرين الثاني 2024"),
+    summary: s("Built a capstone web app in React and CSS.", "بنيت تطبيق ويب ختاميًا بـReact وCSS."),
   },
 ];
 
-export const paper = {
-  title: s(
-    "Hybrid Drone-Edge AI for Medical Triage",
-    "ذكاء طرفي بطائرات مسيّرة لفرز الإصابات الطبية",
-  ),
-  dates: s("Feb 2026 — Mar 2026", "شباط 2026 — آذار 2026"),
-  status: s("Started, not completed", "بدأ ولم يكتمل"),
+export const ufuq = {
+  name: s("UFUQ Engineers", "أُفُق المهندسين"),
   summary: s(
-    "I joined a research team on a low-cost system for medical triage where the network is unreliable. The work was a proof of concept: a lightweight model for trauma-related injury detection, an offline-first architecture, and a feasibility look at latency, energy, and accuracy. The paper was not finished and was not published. It is not a deployed medical device.",
-    "شاركت فريق بحث في نظام منخفض الكلفة لفرز الإصابات حيث الشبكة غير موثوقة. كان العمل إثبات مفهوم: نموذج خفيف لاكتشاف إصابات مرتبطة بالرضح، ومعمارية تعمل بلا اتصال أولًا، ونظرة جدوى إلى التأخير والطاقة والدقة. الورقة لم تُنجز ولم تُنشر. ليست جهازًا طبيًا منشورًا.",
+    "A free initiative I founded in June 2026 to help engineering graduates in Gaza apply for scholarships.",
+    "مبادرة مجانية أسستها في حزيران 2026 لمساعدة خريجي الهندسة في غزة على التقديم للمنح.",
   ),
+  figures: [
+    { value: "15", label: s("guides written in Arabic", "دليلًا كتبتها بالعربية") },
+    { value: "18", label: s("students in the pilot cohort", "طالبًا في الدفعة التجريبية") },
+    { value: "5", label: s("people on the team I lead", "أشخاص في الفريق الذي أقوده") },
+  ],
+  href: "https://github.com/ahmedmsabha/ufuq-scholarship-guides",
 };
+
+export type Entry = { title: Text; dates: Text; detail: Text; href?: string };
+
+export const community: { label: Text; items: Entry[] }[] = [
+  {
+    label: s("In the media", "في الإعلام"),
+    items: [
+      {
+        title: s("PBS NewsHour", "PBS NewsHour"),
+        dates: s("9 Nov 2026", "9 تشرين الثاني 2026"),
+        detail: s(
+          "Featured student in “Gaza students work toward college degrees after years of war and displacement”.",
+          "طالب ظهر في تقرير عن طلبة غزة الذين يكملون دراستهم الجامعية بعد سنوات من الحرب والنزوح.",
+        ),
+        href: "https://www.pbs.org/video/education-in-gaza-1794254828/",
+      },
+      {
+        title: s("Harold W. McGraw Jr. Prize in Education", "جائزة هارولد ماكجرو في التعليم"),
+        dates: s("Nov 2026", "تشرين الثاني 2026"),
+        detail: s(
+          "Spoke about continuing my education in Gaza, in the video for 2026 winner Shai Reshef.",
+          "تحدثت عن إكمال تعليمي في غزة، في فيديو الفائز لعام 2026 شاي ريشيف.",
+        ),
+      },
+    ],
+  },
+  {
+    label: s("Competitions", "المسابقات"),
+    items: [
+      {
+        title: s("IEEEXtreme, team leader", "IEEEXtreme، قائد الفريق"),
+        dates: s("Oct to Nov 2026", "تشرين الأول إلى تشرين الثاني 2026"),
+        detail: s("Our university team ranked 8th in Palestine.", "حلّ فريق جامعتنا ثامنًا على فلسطين."),
+      },
+      {
+        title: s("PCPC (ICPC Palestine)", "PCPC (مسابقة ICPC في فلسطين)"),
+        dates: s("Oct 2026", "تشرين الأول 2026"),
+        detail: s("43rd of 63 teams in Palestine and 11th in Gaza.", "المركز 43 من 63 فريقًا في فلسطين، و11 في غزة."),
+      },
+      {
+        title: s("Tawjihi contest, team leader", "مسابقة التوجيهي، قائد الفريق"),
+        dates: s("2022", "2022"),
+        detail: s("Led a team of three to win among East Khan Yunis schools.", "قدت فريقًا من ثلاثة للفوز بين مدارس شرق خان يونس."),
+      },
+    ],
+  },
+  {
+    label: s("Leadership and mentoring", "القيادة والإرشاد"),
+    items: [
+      {
+        title: s("Aspire Leaders Program", "برنامج Aspire Leaders"),
+        dates: s("Dec 2026", "كانون الأول 2026"),
+        detail: s(
+          "Six weeks, 40 hours, designed by Harvard Business School professors. 22,975 of the 108,016 accepted to Cohort 4 completed it.",
+          "ستة أسابيع و40 ساعة، صمّمه أساتذة من كلية هارفارد للأعمال. أكمله 22,975 من أصل 108,016 قُبلوا في الدفعة الرابعة.",
+        ),
+      },
+      {
+        title: s("Scholarships for Ghazza and Wasla Connect", "Scholarships for Ghazza وWasla Connect"),
+        dates: s("Current", "حاليًا"),
+        detail: s("Mentee in both: scholarship and tech mentorship for students from Gaza.", "متدرّب مع مرشدين في البرنامجين: إرشاد للمنح والتقنية لطلبة غزة."),
+      },
+      {
+        title: s("IEEE", "IEEE"),
+        dates: s("Current", "حاليًا"),
+        detail: s("Member.", "عضو."),
+      },
+    ],
+  },
+  {
+    label: s("Volunteering", "التطوّع"),
+    items: [
+      {
+        title: s("New-student welcome", "استقبال الطلبة الجدد"),
+        dates: s("2025", "2025"),
+        detail: s("Faculty of Engineering, Islamic University of Gaza.", "كلية الهندسة، الجامعة الإسلامية بغزة."),
+      },
+      {
+        title: s("Relief work, Rafah", "العمل الإغاثي، رفح"),
+        dates: s("Dec 2023 to Mar 2024", "كانون الأول 2023 إلى آذار 2024"),
+        detail: s("Tents, shelter and food for displaced families.", "خيام ومأوى وطعام للعائلات النازحة."),
+      },
+      {
+        title: s("Scientific retreat", "معتكف علمي"),
+        dates: s("Aug 2023", "آب 2023"),
+        detail: s("Helped run it, Ibn Al-Qayyim Center.", "ساعدت في إدارته، مركز ابن القيّم."),
+      },
+      {
+        title: s("Quran teacher", "معلّم قرآن"),
+        dates: s("Jun to Aug 2023", "حزيران إلى آب 2023"),
+        detail: s("Taught a memorisation group, Al Rahma Mosque.", "درّست حلقة تحفيظ، مسجد الرحمة."),
+      },
+    ],
+  },
+];
+
+export const skills = [
+  {
+    label: s("AI and machine learning", "الذكاء الاصطناعي وتعلّم الآلة"),
+    items: "Python, OpenCV, YOLO, DeepSORT, NumPy, pandas, scikit-learn, XGBoost, Gemini API, pgvector, LLM tool-calling, FastAPI, Streamlit, Plotly",
+    note: s("PyTorch and TensorFlow in coursework.", "PyTorch وTensorFlow ضمن المساقات."),
+  },
+  {
+    label: s("Web and mobile", "الويب والموبايل"),
+    items: "TypeScript, React, Next.js, Node.js, NestJS, Prisma, PostgreSQL, Tailwind CSS, React Native, Expo",
+  },
+  {
+    label: s("Systems and languages", "الأنظمة ولغات البرمجة"),
+    items: "Java, SystemVerilog, MATLAB",
+  },
+];
 
 export const certificateGroups = [
   {
@@ -305,7 +485,7 @@ export const certificateGroups = [
     ],
   },
   {
-    label: s("Web", "الويب"),
+    label: s("Web and mobile", "الويب والموبايل"),
     items: [
       { title: "Advanced React", issuer: "Meta", issued: s("Nov 2024", "تشرين الثاني 2024"), id: "PO8GJJBF3BHP" },
       { title: "React Basics", issuer: "Meta", issued: s("Nov 2024", "تشرين الثاني 2024"), id: "KUS2TBF1OB5Q" },
@@ -320,56 +500,8 @@ export const certificateGroups = [
     items: [
       { title: "Python for Data Science, AI & Development", issuer: "IBM", issued: s("Aug 2026", "آب 2026"), id: "HDDQ6Z090XD8" },
       { title: "Foundations: Data, Data, Everywhere", issuer: "Google", issued: s("Oct 2025", "تشرين الأول 2025"), id: "Y098SUWVHBR0" },
-      { title: "Understanding Research Methods", issuer: "University of London · SOAS", issued: s("Feb 2026", "شباط 2026"), id: "HI94FC8VH800" },
+      { title: "Understanding Research Methods", issuer: "University of London (SOAS)", issued: s("Feb 2026", "شباط 2026"), id: "HI94FC8VH800" },
       { title: "Welcome to Game Theory", issuer: "The University of Tokyo", issued: s("Jun 2026", "حزيران 2026"), id: "9R9HHXX6EJDH" },
     ],
-  },
-];
-
-export const volunteering = [
-  {
-    title: s("New-student welcome", "استقبال الطلبة الجدد"),
-    org: s("Faculty of Engineering, Islamic University of Gaza", "كلية الهندسة، الجامعة الإسلامية بغزة"),
-    dates: "",
-    summary: s(
-      "Welcomed and guided new students in the faculty.",
-      "عملت في استقبال وتوجيه الطلبة الجدد في كلية الهندسة.",
-    ),
-  },
-  {
-    title: s("Advisor", "مرشد"),
-    org: s("Al Mutanabi School", "مدرسة المتنبي"),
-    dates: "",
-    summary: s(
-      "Sessions during and after my own high school years, on how to study toward academic excellence.",
-      "جلسات أثناء الثانوية وبعدها، عن كيف يدرس الطالب باتجاه التفوّق.",
-    ),
-  },
-  {
-    title: s("Scientific retreat volunteer", "متطوّع في إدارة معتكف علمي"),
-    org: s("Ibn Al-Qayyim Center", "مركز ابن القيّم"),
-    dates: s("Aug 2023", "آب 2023"),
-    summary: s(
-      "Helped run an academic retreat: administration and the day-to-day of a full-time study program.",
-      "ساعدت في إدارة معتكف علمي: التنظيم واليوم الدراسي المتواصل.",
-    ),
-  },
-  {
-    title: s("Quran teacher", "معلّم قرآن"),
-    org: s("Al Rahma Mosque", "مسجد الرحمة"),
-    dates: s("Jun 2023 — Aug 2023", "حزيران 2023 — آب 2023"),
-    summary: s(
-      "Guided a group through memorization and recitation for about two and a half months, with mentorship alongside the instruction.",
-      "رافق مجموعة في الحفظ والتلاوة نحو شهرين ونصف، مع إرشاد إلى جانب التعليم.",
-    ),
-  },
-  {
-    title: s("Humanitarian relief", "إغاثة"),
-    org: s("Community initiative", "مبادرة مجتمعية"),
-    dates: s("Dec 2023 — Mar 2024", "كانون الأول 2023 — آذار 2024"),
-    summary: s(
-      "Assisted displaced families with tents, temporary shelter, and food distribution.",
-      "ساعدت عائلات نازحة بالخيام والمأوى المؤقت وتوزيع الطعام.",
-    ),
   },
 ];
