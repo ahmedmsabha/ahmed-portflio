@@ -85,6 +85,7 @@
     --wash: #f1e3c9;
     --sea: #07424e;
     --sea-foreground: #eaf5f4;
+    --boat: #f2b035;
 }
 
 .dark {
@@ -122,6 +123,7 @@
     --wash: #0c323d;
     --sea: #0b4a57;
     --sea-foreground: #eaf5f4;
+    --boat: #f2b035;
 }
 
 @layer base {
@@ -234,7 +236,7 @@
 
 .btn-foam {
   background: var(--sea-foreground);
-  color: #07424e;
+  color: var(--sea);
 }
 
 .btn-quiet {
@@ -531,48 +533,32 @@
   transform: none;
 }
 
-/* Section rule: detections settle onto a line */
-.fit-rule {
+/* Section head: dots settle onto a line, then draw the section's picture */
+.section-head {
   position: relative;
-  display: flex;
-  height: 4rem;
-  align-items: center;
-  justify-content: space-between;
+  padding-top: 14rem;
 }
 
-.fit-rule i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--primary);
-  transform: translateY(var(--y));
-  transition: transform 0.9s var(--ease-in-out) calc(var(--i) * 9ms);
+/* The text stays above the dots that fly past it. */
+.section-head > :is(h2, p) {
+  position: relative;
 }
 
-.fit-rule::after {
-  content: "";
+.dots {
   position: absolute;
-  inset-inline: 0;
-  top: calc(50% - 1px);
-  height: 2px;
-  background: var(--primary);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.9s var(--ease-in-out) 0.75s;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
-[dir="rtl"] .fit-rule::after {
-  transform-origin: right;
-}
-
-.fit-rule[data-seen="true"] i,
-.fit-rule[data-seen="true"]::after {
-  transform: none;
-}
-
-@media (max-width: 767px) {
-  .fit-rule i:nth-child(2n) {
-    display: none;
+@media (min-width: 768px) {
+  .section-head {
+    min-height: 20rem;
+    padding-top: 6.5rem;
+  }
+  .section-head > :is(h2, p) {
+    max-width: min(58ch, calc(100% - 20rem));
   }
 }
 
@@ -703,7 +689,7 @@
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: color-mix(in srgb, #04191f 72%, transparent);
+  background: color-mix(in srgb, color-mix(in srgb, var(--sea) 34%, black) 72%, transparent);
   transition: opacity 0.25s var(--ease-out);
 }
 
@@ -893,9 +879,19 @@
 
 /* Contact */
 .sea-end {
-  margin-top: 9rem;
+  position: relative;
+  margin-top: 16rem;
   background: var(--sea);
   color: var(--sea-foreground);
+}
+
+.tide {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: 7.5rem;
+  pointer-events: none;
 }
 
 .sea-foot {
@@ -920,6 +916,19 @@
   outline-color: var(--sea-foreground);
 }
 
+/* Day and night spread out from the button that was pressed */
+@supports (view-transition-name: none) {
+  body {
+    transition: none;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -930,8 +939,6 @@
   body,
   .btn,
   .nav-link::after,
-  .fit-rule i,
-  .fit-rule::after,
   .marks .track i,
   .viewer,
   .viewer-shade,

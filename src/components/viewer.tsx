@@ -151,7 +151,7 @@ function CertificateView({ index }: { index: number }) {
           {tx(certificateFields[item.group])}
         </p>
         <Dialog.Description className="mt-5 max-w-[46ch] text-lg">{tx(item.about)}</Dialog.Description>
-        <h3 className="mt-6 font-semibold">{ui.certCovers}</h3>
+        <h3 className="mt-6 font-semibold">{item.heading ? tx(item.heading) : ui.certCovers}</h3>
         <ul className="mt-2 grid list-disc gap-2 ps-5 marker:text-primary">
           {item.points.map((point) => (
             <li key={point.en}>{tx(point)}</li>

@@ -15,12 +15,14 @@ export type Certificate = {
   group: number;
   figure: FigureName;
   about: Text;
+  /** Heading over the points, when it isn’t what the course covers. */
+  heading?: Text;
   points: Text[];
   /** What the figure looks like, for people who can’t see it. */
   shows: Text;
 };
 
-export const certificateFields: Text[] = [s("AI", "الذكاء الاصطناعي"), s("Web and mobile", "الويب والموبايل"), s("Data", "البيانات")];
+export const certificateFields: Text[] = [s("AI", "الذكاء الاصطناعي"), s("Web and mobile", "الويب والموبايل"), s("Data", "البيانات"), s("Languages", "اللغات")];
 
 export const certificates: Certificate[] = [
   {
@@ -262,9 +264,61 @@ export const certificates: Certificate[] = [
     ],
     shows: s("Two players on a board of four squares, settling on one of them.", "لاعبان على رقعة من أربعة مربعات، يستقران على واحد منها."),
   },
+  {
+    title: "EF SET English Certificate, C1",
+    issuer: "EF Education First",
+    issued: s("Jul 2025", "تموز 2025"),
+    id: "vLGdu4",
+    group: 3,
+    figure: "levels",
+    about: s("A test of English in four skills. The result is 61 out of 100, C1 Advanced on the CEFR scale.", "اختبار للغة الإنجليزية في أربع مهارات. النتيجة 61 من 100، أي المستوى المتقدّم C1 في الإطار الأوروبي CEFR."),
+    heading: s("Score for each skill", "النتيجة في كل مهارة"),
+    points: [
+      s("Listening: 73, C2", "الاستماع: 73، المستوى C2"),
+      s("Reading: 64, C1", "القراءة: 64، المستوى C1"),
+      s("Speaking: 55, B2", "التحدّث: 55، المستوى B2"),
+      s("Writing: 51, B2", "الكتابة: 51، المستوى B2"),
+    ],
+    shows: s("Six steps, one for each level of the scale. A figure hops up and stops on the fifth, C1.", "ست درجات، واحدة لكل مستوى. يقفز شخص عليها ويتوقف عند الخامسة، C1."),
+  },
+  {
+    title: "C#",
+    issuer: "Sololearn",
+    issued: s("Nov 2018", "تشرين الثاني 2018"),
+    id: "CT-MKERLDO2",
+    group: 3,
+    figure: "piano",
+    about: s("An introduction to C#, finished in 2018, four years before university.", "مدخل إلى C#، أنهيته عام 2018، قبل الجامعة بأربع سنوات."),
+    points: [
+      s("Variables, conditions, loops and methods", "المتغيّرات والشروط والحلقات والدوال"),
+      s("Classes, inheritance and generics", "الأصناف والوراثة والأنواع العامة"),
+    ],
+    shows: s("A piano keyboard playing C sharp, the note the language is named after.", "مفاتيح بيانو تعزف نغمة دو دييز (C sharp)، ومنها جاء اسم اللغة."),
+  },
+  {
+    title: "Java",
+    issuer: "Sololearn",
+    issued: s("Jul 2018", "تموز 2018"),
+    id: "CT-YJSIENLH",
+    group: 3,
+    figure: "coffee",
+    about: s("An introduction to Java, finished in 2018, four years before university.", "مدخل إلى Java، أنهيته عام 2018، قبل الجامعة بأربع سنوات."),
+    points: [
+      s("Conditions, loops and arrays", "الشروط والحلقات والمصفوفات"),
+      s("Classes, objects and inheritance", "الأصناف والكائنات والوراثة"),
+      s("Exceptions, threads and files", "الاستثناءات والخيوط والملفات"),
+    ],
+    shows: s("A steaming cup of coffee, the drink the language is named after.", "فنجان قهوة يتصاعد منه البخار، ومن القهوة جاء اسم اللغة."),
+  },
 ];
 
-const anthropic = (item: Certificate) => item.issuer === "Anthropic";
+const sites = {
+  Coursera: (id: string) => `https://www.coursera.org/verify/${id}`,
+  Skilljar: (id: string) => `https://verify.skilljar.com/c/${id}`,
+  Sololearn: (id: string) => `https://www.sololearn.com/en/certificates/${id}`,
+  "EF SET": (id: string) => `https://cert.efset.org/${id}`,
+};
+export const proofSite = ({ issuer }: Certificate): keyof typeof sites =>
+  issuer === "Anthropic" ? "Skilljar" : issuer === "Sololearn" ? "Sololearn" : issuer === "EF Education First" ? "EF SET" : "Coursera";
 /** The issuer's public page for a certificate. */
-export const proof = (item: Certificate) => (anthropic(item) ? `https://verify.skilljar.com/c/${item.id}` : `https://www.coursera.org/verify/${item.id}`);
-export const proofSite = (item: Certificate) => (anthropic(item) ? "Skilljar" : "Coursera");
+export const proof = (item: Certificate) => sites[proofSite(item)](item.id);

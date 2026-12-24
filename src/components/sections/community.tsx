@@ -4,6 +4,7 @@ import { communityStories, groupStarts } from "@/data/stories";
 import { useViewer } from "@/components/viewer-context";
 import { Section, TextLink } from "@/components/section";
 import { Model } from "@/components/model";
+import { Count } from "@/components/motion";
 import { useCopy } from "@/i18n/use-copy";
 
 function Group({ group, start }: { group: (typeof community)[number]; start: number }) {
@@ -66,7 +67,7 @@ export function Community() {
         <dl className="mt-10 grid gap-4">
           {ufuq.figures.map((figure) => (
             <div key={figure.value} className="grid grid-cols-[3.5rem_1fr] items-baseline gap-4">
-              <dd className="text-4xl font-semibold">{figure.value}</dd>
+              <dd className="text-4xl font-semibold"><Count value={figure.value} /></dd>
               <dt className="order-last">{tx(figure.label)}</dt>
             </div>
           ))}

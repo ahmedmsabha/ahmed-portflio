@@ -1,3 +1,4 @@
+import { hue } from "@/lib/hue";
 import * as THREE from "three";
 import { STILL, at, ball, box, easeOut, group, paint, rod, shade, tube, type Model } from "./kit";
 
@@ -71,7 +72,7 @@ export const things: (() => THREE.Object3D)[] = [
   // Global Temperature Dashboard
   () => {
     const bars = group();
-    const colours = ["#2f7fa3", "#69b3c4", "#cfe5e6", "#f6c98a", "#ee8d5c", "#d6334f"];
+    const colours = ["#2f7fa3", "#69b3c4", hue.foam, "#f6c98a", "#ee8d5c", "#d6334f"];
     colours.forEach((colour, i) => bars.add(at(box(0.18, 0.3 + i * 0.14, 0.4, new THREE.MeshStandardMaterial({ color: colour, roughness: 0.75 }), 0.03), -0.55 + i * 0.2, (0.3 + i * 0.14) / 2, 0)));
     return group(bars, at(rod(0.06, 0.06, 0.95, paint.white), 0.72, 0.6, 0), at(ball(0.15, paint.signal), 0.72, 0.15, 0));
   },

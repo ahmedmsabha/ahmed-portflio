@@ -1,3 +1,4 @@
+import { hue } from "@/lib/hue";
 import * as THREE from "three";
 import { governorates } from "./gaza";
 import { at, ball, box, clamp01, easeOut, edges, group, island, lines, narrow, paint, peg, rod, scatter, settle, shade, smooth, tag, tube, type Model, type ModelContext } from "./kit";
@@ -9,7 +10,7 @@ export function map({ rtl }: ModelContext): Model {
   const lowest = Math.min(...governorates.map((g) => g.rate));
   const low = new THREE.Color("#8fc7c6");
   const middling = new THREE.Color("#f0b35a");
-  const high = new THREE.Color("#d6004f");
+  const high = new THREE.Color(hue.signal);
   const blocks = governorates.map((area) => {
     const shape = new THREE.Shape();
     for (let i = 0; i < area.outline.length; i += 2) shape[i ? "lineTo" : "moveTo"](area.outline[i], area.outline[i + 1]);
@@ -101,7 +102,7 @@ export function relay({ rtl }: ModelContext): Model {
     root.add(at(bar, side * (-4.3 + i * 0.25), 0.9, 0));
     return bar;
   });
-  const lamp = new THREE.MeshStandardMaterial({ color: "#f2b035", emissive: "#f2b035", emissiveIntensity: 0 });
+  const lamp = new THREE.MeshStandardMaterial({ color: hue.amber, emissive: hue.amber, emissiveIntensity: 0 });
   const gate = group(
     at(box(0.26, 2, 0.26, paint.ink), 0, 1, -0.75),
     at(box(0.26, 2, 0.26, paint.ink), 0, 1, 0.75),
@@ -195,7 +196,7 @@ export function drone(): Model {
     const [x, z] = [spots.getX(i), spots.getZ(i)];
     spots.setY(i, Math.max(0, Math.sin(x * 1.3) * Math.cos(z * 1.1)) * 0.55 + scatter(i) * 0.12);
   }
-  const terrain = new THREE.Mesh(land, new THREE.MeshBasicMaterial({ color: "#1b7f8c", wireframe: true, transparent: true, opacity: 0.32 }));
+  const terrain = new THREE.Mesh(land, new THREE.MeshBasicMaterial({ color: hue.sea, wireframe: true, transparent: true, opacity: 0.32 }));
   root.add(at(terrain, 0, -2.3, 0));
   const beam = edges(new THREE.ConeGeometry(1.5, 2, 4, 1, true), lines.signal);
   root.add(beam);
@@ -267,7 +268,7 @@ export function tracking(): Model {
   const people = colours.map((colour, i) => {
     const person = peg(colour, 1.25);
     const frame = at(edges(new THREE.BoxGeometry(0.8, 1.45, 0.8), lines.signal), 0, 0.72, 0);
-    const label = at(tag(String(i + 1), 0.42, { size: [128, 128], px: 84, back: "#d6004f", color: "#ffffff" }), 0, 1.78, 0);
+    const label = at(tag(String(i + 1), 0.42, { size: [128, 128], px: 84, back: hue.signal, color: "#ffffff" }), 0, 1.78, 0);
     const holder = group(person, frame, label);
     const points = new Float32Array(TRAIL * 3);
     const trail = new THREE.Line(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(points, 3)), lines.signal);
@@ -305,7 +306,7 @@ export function shore({ rtl }: ModelContext): Model {
   const side = rtl ? -1 : 1;
   const R = 3.5;
   const EDGE = 0.25;
-  const water = new THREE.MeshStandardMaterial({ color: "#1b7f8c", roughness: 0.35 });
+  const water = new THREE.MeshStandardMaterial({ color: hue.sea, roughness: 0.35 });
   const N = 60;
   const surface = new THREE.PlaneGeometry(1, 1, N, 1).rotateX(-Math.PI / 2);
   const spots = surface.attributes.position;

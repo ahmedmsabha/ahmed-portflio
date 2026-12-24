@@ -1,3 +1,4 @@
+import { hue } from "@/lib/hue";
 import * as THREE from "three";
 import { STILL, at, box, clamp01, easeOut, group, island, paint, scatter, shade, smooth, type Model, type ModelContext } from "./kit";
 import { makeFigure } from "./moments";
@@ -121,7 +122,7 @@ export function openbook({ labels: [title, figure, code, mark], values, rtl }: M
   };
   const start = rtl ? 512 - 48 : 48;
   const ruled = (c: CanvasRenderingContext2D, from: number, to: number) => {
-    c.fillStyle = "#cddfe1";
+    c.fillStyle = hue.rule;
     for (let y = from, i = 0; y < to; y += 34, i++) {
       const w = 416 * (i % 4 === 3 ? 0.55 : 0.92 + scatter(i) * 0.08);
       c.fillRect(rtl ? start - w : start, y, w, 9);
@@ -148,7 +149,7 @@ export function openbook({ labels: [title, figure, code, mark], values, rtl }: M
     printed(W * 0.92, D * 0.93, (c) => {
       write(c);
       ruled(c, 60, 500);
-      c.fillStyle = "#d6004f";
+      c.fillStyle = hue.signal;
       c.font = `640 74px ${FONT}`;
       c.fillText(mark, start, 540, 416);
     }),
@@ -158,10 +159,10 @@ export function openbook({ labels: [title, figure, code, mark], values, rtl }: M
     printed(W * 0.92, D * 0.93, (c) => {
       write(c);
       ruled(c, 60, 430);
-      c.fillStyle = "#07303b";
+      c.fillStyle = hue.ink;
       c.font = `600 38px ${FONT}`;
       const rows = wrap(c, title, start, 480, 416, 48);
-      c.fillStyle = "#3f626b";
+      c.fillStyle = hue.soft;
       c.font = `450 26px ${FONT}`;
       c.fillText(code, start, 492 + rows * 48);
     }),

@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { Model } from "@/components/model";
+import { Count } from "@/components/motion";
 import { useMark } from "@/components/viewer";
 import { useViewer } from "@/components/viewer-context";
 import { certificateFields, certificates } from "@/data/certificates";
@@ -38,7 +39,7 @@ function Marks({ onPoint }: { onPoint: (index: number) => void }) {
             >
               {tx(courses[course].name)}
             </button>
-            <span className="tabular-nums">{courses[course].mark}</span>
+            <Count value={String(courses[course].mark)} />
             <span aria-hidden className="track">
               <i />
             </span>
@@ -150,7 +151,7 @@ function Certificates() {
         className="model-gallery mt-6"
       />
       <p className="model-hint">{focus >= 0 ? <bdi>{certificates[focus].title}</bdi> : ui.galleryHint}</p>
-      <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-3">
+      <div className="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-x-8">
         {certificateFields.map((field, group) => (
           <section key={field.en} aria-label={tx(field)}>
             <h4 className="text-lg font-semibold">{tx(field)}</h4>
@@ -202,7 +203,7 @@ export function Study() {
           {degrees.map((degree) => (
             <li key={degree.degree.en}>
               <p className="text-5xl font-semibold tracking-tight md:text-6xl" dir="ltr">
-                <span className="rtl:block rtl:text-end">{degree.result}</span>
+                <span className="rtl:block rtl:text-end"><Count value={degree.result} /></span>
               </p>
               <p className="mt-2 text-sm text-muted-foreground">{tx(degree.note)}</p>
               <h3 className="mt-4 text-xl font-semibold">{tx(degree.degree)}</h3>

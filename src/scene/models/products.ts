@@ -1,3 +1,4 @@
+import { hue } from "@/lib/hue";
 import * as THREE from "three";
 import { at, ball, box, group, island, narrow, paint, rod, scatter, settle, shade, smooth, tube, type Model, type ModelContext } from "./kit";
 
@@ -29,7 +30,7 @@ function adminScreen() {
   for (let i = 0; i < 3; i++) c.fillRect(44 + i * 156, 48, 84, 12);
   for (let i = 0; i < 18; i++) {
     const h = 60 + scatter(i + 11) * 170;
-    c.fillStyle = i === 17 ? "#2563eb" : "#f2b035";
+    c.fillStyle = i === 17 ? "#2563eb" : hue.amber;
     c.fillRect(44 + i * 23.5, 416 - h, 15, h);
   }
   const texture = new THREE.CanvasTexture(canvas);
@@ -180,7 +181,7 @@ export function crossing(): Model {
     for (let i = 0; i < 4; i++) {
       root.add(at(box(0.34, 0.02, 0.07, paint.white, 0.005), s * (1.25 + i * 0.6), 0.045, 0), at(box(0.07, 0.02, 0.34, paint.white, 0.005), 0, 0.045, s * (1.25 + i * 0.6)));
     }
-  const COLOURS = ["#e23b4e", "#f2b035", "#35b36f"];
+  const COLOURS = ["#e23b4e", hue.amber, "#35b36f"];
   const signal = (x: number, z: number, turn: number) => {
     const lamps = COLOURS.map((colour) => new THREE.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0, roughness: 0.4 }));
     const head = group(box(0.62, 1.6, 0.46, paint.ink, 0.1));

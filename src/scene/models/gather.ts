@@ -1,3 +1,4 @@
+import { hue } from "@/lib/hue";
 import * as THREE from "three";
 import { STILL, at, box, easeOut, group, island, paint, scatter, smooth, tag, textTexture, type Model, type ModelContext, type Paint } from "./kit";
 import { makeFigure } from "./moments";
@@ -126,7 +127,7 @@ export function timeline({ labels, values, rtl }: ModelContext): Model {
 
 const INKS: [Paint, string][] = [
   [paint.sea, "#ffffff"],
-  [paint.amber, "#07303b"],
+  [paint.amber, hue.ink],
   [paint.signal, "#ffffff"],
 ];
 

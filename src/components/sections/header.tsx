@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { Menu, Moon, Pause, Play, Sun } from "lucide-react";
 import { useCopy } from "@/i18n/use-copy";
@@ -43,9 +43,21 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  function toggleTheme() {
+  function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
     const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
-    applyTheme(next);
+    if (still || !document.startViewTransition) return applyTheme(next);
+    const box = event.currentTarget.getBoundingClientRect();
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document
+      .startViewTransition(() => applyTheme(next))
+      .ready.then(() =>
+        document.documentElement.animate(
+          { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+          { duration: 650, easing: "cubic-bezier(0.77, 0, 0.175, 1)", pseudoElement: "::view-transition-new(root)" },
+        ),
+      )
+      .catch(() => {});
   }
 
   return (

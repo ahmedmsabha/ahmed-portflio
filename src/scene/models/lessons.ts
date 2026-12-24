@@ -1,5 +1,6 @@
+import { hue } from "@/lib/hue";
 import * as THREE from "three";
-import { at, ball, box, group, paint, peg, rod, smooth, type Paint } from "./kit";
+import { at, ball, box, group, paint, peg, rod, shade, smooth, type Paint } from "./kit";
 import { glow, link, mesh, torus, type Motif, type P3 } from "./motifs";
 
 const beat = (t: number, every: number) => [Math.floor(t / every), (t % every) / every] as const;
@@ -7,7 +8,7 @@ const beat = (t: number, every: number) => [Math.floor(t / every), (t % every) /
 /** One figure for each certificate that needs its own. Same box as the course figures: 3 wide, 2.4 tall, on y = 0. */
 export const lessons = {
   agent: () => {
-    const light = glow("#d6004f");
+    const light = glow(hue.signal);
     const heart = mesh(new THREE.IcosahedronGeometry(0.4, 1), light);
     const sheet = group(box(0.42, 0.54, 0.06, paint.white, 0.03), ...[0.12, 0, -0.12].map((y) => at(box(0.28, 0.04, 0.02, paint.sea, 0.01), 0, y, 0.04)));
     const lens = group(at(torus(0.18, 0.05, paint.amber), 0, 0.08, 0), link([0.12, -0.05, 0], [0.28, -0.25, 0], 0.045, paint.ink));
@@ -53,7 +54,7 @@ export const lessons = {
   },
   fluency: () => {
     const person = peg(paint.amber, 1.3);
-    const eyes = glow("#ff5c93");
+    const eyes = glow(hue.nightSignal);
     const robot = group(at(box(0.6, 0.62, 0.45, paint.sea, 0.1), 0, 0.36, 0), at(box(0.62, 0.46, 0.48, paint.foam, 0.1), 0, 0.96, 0), ...[-0.14, 0.14].map((x) => at(mesh(new THREE.SphereGeometry(0.065, 16, 10), eyes), x, 0.98, 0.24)), at(ball(0.06, paint.signal), 0, 1.28, 0));
     const blocks = [paint.signal, paint.amber, paint.sea, paint.green].map((m) => box(0.26, 0.26, 0.26, m, 0.05));
     return {
@@ -150,7 +151,7 @@ export const lessons = {
     const outline = group(...[-1, 1].flatMap((s) => [at(box(1.9, 0.07, 0.07, paint.ink, 0.02), 0, 0, s * 0.62), at(box(0.07, 0.07, 1.3, paint.ink, 0.02), s * 0.92, 0, 0)]), at(box(1.85, 0.07, 0.07, paint.ink, 0.02), 0, 0, -0.25), at(box(0.07, 0.07, 0.88, paint.ink, 0.02), -0.2, 0, 0.18));
     const colour = group(at(box(1.8, 0.07, 0.34, paint.signal, 0.02), 0, 0, -0.44), at(box(0.66, 0.07, 0.8, paint.sea, 0.02), -0.56, 0, 0.18), at(box(1.05, 0.07, 0.8, paint.amber, 0.02), 0.38, 0, 0.18));
     const button = at(rod(0.24, 0.24, 0.13, paint.white), 0.38, 0.05, 0.18);
-    const act = group(at(box(1.9, 0.05, 1.3, new THREE.MeshStandardMaterial({ color: "#cfe5e6", transparent: true, opacity: 0.35, roughness: 0.4 }), 0.02), 0, 0, 0), button);
+    const act = group(at(box(1.9, 0.05, 1.3, new THREE.MeshStandardMaterial({ color: hue.foam, transparent: true, opacity: 0.35, roughness: 0.4 }), 0.02), 0, 0, 0), button);
     return {
       object: group(outline, colour, act),
       update: (t) => {
@@ -204,7 +205,7 @@ export const lessons = {
   },
   payoff: () => {
     const rest = paint.foam;
-    const chosen = glow("#f2b035");
+    const chosen = glow(hue.amber);
     const squares = [0, 1, 2, 3].map((i) => at(box(0.98, 0.2, 0.78, i === 3 ? chosen : rest, 0.04), (i % 2 ? 0.52 : -0.52), 0.1, i < 2 ? -0.42 : 0.42));
     const players = [peg(paint.sea, 0.95), peg(paint.signal, 0.95)];
     // Each move is one player finding a better square, until neither wants to move.
@@ -220,6 +221,57 @@ export const lessons = {
         players.forEach((player, i) => player.position.set(x * 0.52 + (i ? 0.22 : -0.22), 0.2 + lift, z * 0.42));
         chosen.emissiveIntensity = turn % 5 === 2 || turn % 5 === 3 ? 0.55 + Math.sin(t * 5) * 0.2 : 0.05;
       },
+    };
+  },
+  levels: () => {
+    const steps = Array.from({ length: 6 }, (_, i) => at(box(0.46, 0.25 + i * 0.27, 0.8, i === 4 ? paint.signal : i < 4 ? paint.sea : paint.foam, 0.04), (i - 2.5) * 0.49, (0.25 + i * 0.27) / 2, 0));
+    const climber = peg(paint.amber, 0.62);
+    return {
+      object: group(...steps, climber),
+      update: (t) => {
+        const [, k] = beat(t, 7);
+        const walk = Math.min(4, k * 7.4);
+        const step = Math.floor(walk);
+        const move = walk < 4 ? smooth((walk - step - 0.25) / 0.6) : 0;
+        climber.position.set((step + move - 2.5) * 0.49, 0.25 + (step + move) * 0.27 + Math.sin(move * Math.PI) * 0.3, 0);
+        // At the top of its climb it celebrates with a turn.
+        climber.rotation.y = walk < 4 ? 0 : (k - 0.54) * 12;
+      },
+    };
+  },
+  piano: () => {
+    const whites = Array.from({ length: 7 }, (_, i) => at(box(0.38, 0.2, 1.5, paint.white, 0.03), (i - 3) * 0.4, 0.5, 0));
+    const blacks = [0, 1, 3, 4, 5].map((i) => at(box(0.22, 0.2, 0.9, i === 0 ? paint.signal : paint.ink, 0.03), (i - 2.5) * 0.4, 0.68, -0.28));
+    const notes = [0, 1, 2].map(() => {
+      const note = group(ball(0.11, paint.signal), at(rod(0.022, 0.022, 0.46, paint.ink), 0.095, 0.23, 0), at(box(0.2, 0.07, 0.04, paint.ink, 0.01), 0.18, 0.43, 0));
+      return note;
+    });
+    return {
+      object: group(at(box(3, 0.36, 1.7, paint.sea, 0.08), 0, 0.2, 0), at(box(3, 0.62, 0.24, paint.sea, 0.06), 0, 0.55, -0.85), ...whites, ...blacks, ...notes),
+      update: (t) => {
+        const [, k] = beat(t, 1.5);
+        blacks[0].position.y = 0.68 - Math.max(0, Math.sin(k * Math.PI * 1.6)) * 0.1 * (k < 0.63 ? 1 : 0);
+        notes.forEach((note, i) => {
+          const life = (t / 4.5 + i / 3) % 1;
+          note.position.set(-1 + Math.sin(life * 6 + i) * 0.22 + life * 0.7, 0.95 + life * 1.3, 0);
+          note.scale.setScalar(Math.max(0.001, Math.min(1, life * 6, (1 - life) * 5)));
+        });
+      },
+    };
+  },
+  coffee: () => {
+    const cup = shade(new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.42, 0], [0.62, 0.3], [0.72, 0.85], [0.64, 0.85], [0.54, 0.35], [0, 0.2]].map(([x, y]) => new THREE.Vector2(x, y)), 40), paint.white));
+    const handle = mesh(new THREE.TorusGeometry(0.25, 0.07, 14, 28), paint.white);
+    handle.position.set(0.78, 0.5, 0);
+    const steam = Array.from({ length: 15 }, () => ball(0.1, paint.foam));
+    return {
+      object: group(at(rod(1.15, 0.85, 0.12, paint.signal), 0, 0.06, 0), at(group(cup, handle, at(rod(0.63, 0.63, 0.03, paint.wood), 0, 0.72, 0)), 0, 0.12, 0), ...steam),
+      update: (t) => steam.forEach((puff, i) => {
+        const lane = i % 3;
+        const life = (t * 0.28 + Math.floor(i / 3) / 5 + lane * 0.11) % 1;
+        puff.position.set((lane - 1) * 0.3 + Math.sin(life * 7 + lane * 2) * 0.13, 0.95 + life * 1.35, 0);
+        puff.scale.setScalar(Math.max(0.001, Math.sin(life * Math.PI)));
+      }),
     };
   },
 } satisfies Record<string, () => Motif>;

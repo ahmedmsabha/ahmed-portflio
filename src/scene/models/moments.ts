@@ -1,3 +1,4 @@
+import { hue } from "@/lib/hue";
 import * as THREE from "three";
 import { at, ball, box, group, paint, peg, rod, scatter, shade, smooth, tube, type Paint } from "./kit";
 import { lessons } from "./lessons";
@@ -10,7 +11,7 @@ const hop = (t: number) => Math.abs(Math.sin(t)) * 0.12;
 const moments = {
   // Internships
   robot: () => {
-    const eyes = glow("#ff5c93");
+    const eyes = glow(hue.nightSignal);
     const head = group(box(1.05, 0.8, 0.75, paint.foam, 0.16), ...[-0.24, 0.24].map((x) => at(mesh(new THREE.SphereGeometry(0.11, 20, 14), eyes), x, 0.04, 0.37)), at(rod(0.025, 0.025, 0.3, paint.ink), 0, 0.52, 0), at(ball(0.08, paint.signal), 0, 0.7, 0));
     const arm = (s: number, tool: THREE.Object3D) => group(link([0, 0, 0], [s * 0.45, -0.25, 0.2], 0.075, paint.ink), at(tool, s * 0.5, -0.2, 0.25));
     const wrench = group(at(box(0.1, 0.6, 0.08, paint.amber, 0.02), 0, 0.2, 0), at(torus(0.14, 0.05, paint.amber, Math.PI * 1.5), 0, 0.58, 0));
@@ -27,7 +28,7 @@ const moments = {
     };
   },
   rocket: () => {
-    const flame = glow("#f2b035");
+    const flame = glow(hue.amber);
     const fire = cone(0.22, 0.6, flame);
     fire.rotation.x = Math.PI;
     const fin = (a: number) => {
@@ -71,7 +72,7 @@ const moments = {
   },
   fullstack: () => {
     const screen = group(box(1.5, 1.15, 0.1, paint.ink, 0.06), at(box(1.34, 0.98, 0.03, paint.white, 0.02), 0, 0, 0.06), at(box(1.2, 0.16, 0.03, paint.signal, 0.02), 0, 0.34, 0.09), at(box(0.5, 0.5, 0.03, paint.sea, 0.02), -0.33, -0.12, 0.09), ...[0, 1, 2].map((i) => at(box(0.55, 0.08, 0.03, paint.foam, 0.02), 0.34, 0.06 - i * 0.18, 0.09)));
-    const lights = [0, 1, 2].map(() => glow("#3f9d6b"));
+    const lights = [0, 1, 2].map(() => glow(hue.green));
     const rack = group(...[0, 1, 2].map((i) => group(at(box(0.95, 0.46, 0.8, i % 2 ? paint.sea : paint.ink, 0.06), 0, 0, 0), at(mesh(new THREE.SphereGeometry(0.06, 16, 10), lights[i]), 0.3, 0, 0.4))).map((shelf, i) => at(shelf, 0, 0.28 + i * 0.52, 0)));
     const path = new THREE.CatmullRomCurve3([[-0.45, 1.7, 0.1], [0.1, 2.2, 0.2], [0.95, 1.85, 0]].map((p) => new THREE.Vector3(...(p as P3))));
     const back = new THREE.CatmullRomCurve3([[0.8, 0.3, 0.45], [0.2, 0.15, 0.75], [-0.6, 0.35, 0.45]].map((p) => new THREE.Vector3(...(p as P3))));
@@ -115,7 +116,7 @@ const moments = {
   // In the media
   tv: () => {
     const play = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 3).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), paint.white);
-    const live = glow("#d6004f");
+    const live = glow(hue.signal);
     const bars = [0, 1, 2, 3].map((i) => box(0.42, 1.25, 0.03, [paint.sea, paint.foam, paint.amber, paint.sea][i], 0.01));
     return {
       object: group(at(box(2.5, 1.6, 0.45, paint.ink, 0.14), 0, 1.15, 0), at(box(1.95, 1.3, 0.05, paint.white, 0.06), -0.16, 1.15, 0.22), ...bars.map((bar, i) => at(bar, -0.84 + i * 0.455, 1.15, 0.25)), at(play, -0.16, 1.15, 0.33), ...[1.5, 1.12].map((y) => at(rod(0.09, 0.09, 0.08, paint.foam), 1.03, y, 0.24)), at(mesh(new THREE.SphereGeometry(0.07, 16, 10), live), 1.03, 0.72, 0.24), link([0, 1.95, 0], [-0.45, 2.4, 0], 0.025, paint.ink), link([0, 1.95, 0], [0.45, 2.4, 0], 0.025, paint.ink), ...[-0.85, 0.85].map((x) => at(rod(0.05, 0.07, 0.36, paint.wood), x, 0.18, 0))),
@@ -281,7 +282,7 @@ const moments = {
     };
   },
   study: () => {
-    const light = glow("#f2b035");
+    const light = glow(hue.amber);
     const flame = mesh(new THREE.OctahedronGeometry(0.17, 1), light);
     const lantern = group(at(rod(0.3, 0.34, 0.1, paint.ink), 0, 0.05, 0), ...[0, 1, 2, 3].map((i) => at(rod(0.022, 0.022, 0.6, paint.ink), Math.cos((i * Math.PI) / 2) * 0.27, 0.38, Math.sin((i * Math.PI) / 2) * 0.27)), at(flame, 0, 0.35, 0), at(cone(0.36, 0.24, paint.ink), 0, 0.78, 0), at(torus(0.1, 0.025, paint.ink), 0, 0.98, 0));
     const books = [paint.sea, paint.signal, paint.amber, paint.white].map((m, i) => at(box(1.3 - i * 0.08, 0.2, 0.9, m, 0.03), 0, 0.1 + i * 0.2, 0, scatter(i) * 0.4));

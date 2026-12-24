@@ -1,3 +1,4 @@
+import { hue } from "@/lib/hue";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -40,8 +41,8 @@ const CENTER_Z = -1;
 /** Radius of the splash a pointer makes. */
 const STIR = 2.1;
 const DETECTIONS_PER_SECOND = 15;
-const DAY = { fog: "#e9f2f3", signal: "#d6004f", raw: "#07303b" };
-const NIGHT = { fog: "#06222b", signal: "#ff5c93", raw: "#dfeeee" };
+const DAY = { fog: hue.fog, signal: hue.signal, raw: hue.ink };
+const NIGHT = { fog: hue.nightFog, signal: hue.nightSignal, raw: hue.nightRaw };
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ramp = (a: number, b: number, v: number) => {
@@ -132,16 +133,16 @@ export async function createShoreScene({ canvas, model, mirrored, night, onReady
     kiteMaterials.push(material);
     kite.add(new THREE.Mesh(geometry, material));
   };
-  sail("#d6004f", [0, 1.3, 0, -0.95, 0.25, 0, 0, 0.25, 0.16]);
-  sail("#f2b035", [0, 1.3, 0, 0, 0.25, 0.16, 0.95, 0.25, 0]);
-  sail("#f2b035", [-0.95, 0.25, 0, 0, -1.6, 0, 0, 0.25, 0.16]);
-  sail("#d6004f", [0, 0.25, 0.16, 0, -1.6, 0, 0.95, 0.25, 0]);
+  sail(hue.signal, [0, 1.3, 0, -0.95, 0.25, 0, 0, 0.25, 0.16]);
+  sail(hue.amber, [0, 1.3, 0, 0, 0.25, 0.16, 0.95, 0.25, 0]);
+  sail(hue.amber, [-0.95, 0.25, 0, 0, -1.6, 0, 0, 0.25, 0.16]);
+  sail(hue.signal, [0, 0.25, 0.16, 0, -1.6, 0, 0.95, 0.25, 0]);
   kite.scale.setScalar(1.5);
   scene.add(kite);
   const CORD = 24;
   const cordPoints = new Float32Array(CORD * 3);
   const tailPoints = new Float32Array(CORD * 3);
-  const cordMaterial = new THREE.LineBasicMaterial({ color: "#07303b", transparent: true, opacity: 0.45 });
+  const cordMaterial = new THREE.LineBasicMaterial({ color: hue.ink, transparent: true, opacity: 0.45 });
   const threads: THREE.Line[] = [];
   const thread = (array: Float32Array) => {
     const geometry = new THREE.BufferGeometry();
@@ -317,7 +318,7 @@ export async function createShoreScene({ canvas, model, mirrored, night, onReady
     raw.lerpColors(dayRaw, nightRaw, n);
     cordMaterial.color.copy(raw);
     tint.lerpColors(white, dusk, n);
-    kiteMaterials.forEach((m, i) => m.color.set(i % 3 === 0 ? "#d6004f" : "#f2b035").multiply(tint));
+    kiteMaterials.forEach((m, i) => m.color.set(i % 3 === 0 ? hue.signal : hue.amber).multiply(tint));
 
     aim(progress, time);
     camera.updateMatrixWorld();

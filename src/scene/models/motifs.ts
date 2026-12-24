@@ -1,3 +1,4 @@
+import { hue } from "@/lib/hue";
 import * as THREE from "three";
 import { at, ball, box, edges, group, lines, paint, peg, rod, scatter, shade, smooth, textTexture, tube, type Paint } from "./kit";
 
@@ -173,7 +174,7 @@ export const motifs = {
   },
   circuit: () => {
     const loop: P3[] = [[-1.2, 0.4, 0], [1.2, 0.4, 0], [1.2, 1.9, 0], [-1.2, 1.9, 0]];
-    const lamp = glow("#f2b035");
+    const lamp = glow(hue.amber);
     const wire = group(...loop.map((p, i) => link(p, loop[(i + 1) % 4], 0.03, paint.ink)));
     const zig = tube([[-0.45, 0.4, 0], [-0.3, 0.6, 0], [-0.1, 0.2, 0], [0.1, 0.6, 0], [0.3, 0.2, 0], [0.45, 0.4, 0]], 0.05, paint.signal);
     const cell = group(at(rod(0.17, 0.17, 0.5, paint.sea), 0, 0, 0), at(rod(0.17, 0.17, 0.16, paint.amber), 0, 0.33, 0));
@@ -189,8 +190,8 @@ export const motifs = {
     };
   },
   gate: () => {
-    const out = glow("#d6004f");
-    const ins = [glow("#1b7f8c"), glow("#1b7f8c")];
+    const out = glow(hue.signal);
+    const ins = [glow(hue.sea), glow(hue.sea)];
     const body = extrude((s) => { s.moveTo(-0.6, -0.55); s.lineTo(0.05, -0.55); s.absarc(0.05, 0, 0.55, -Math.PI / 2, Math.PI / 2, false); s.lineTo(-0.6, 0.55); s.closePath(); }, 0.3, paint.amber);
     const lamp = (m: Paint, x: number, y: number) => at(mesh(new THREE.SphereGeometry(0.16, 20, 14), m), x, y, 0);
     return {
@@ -200,7 +201,7 @@ export const motifs = {
         ins[0].emissiveIntensity = a * 1.2;
         ins[1].emissiveIntensity = b * 1.2;
         out.emissiveIntensity = a * b * 1.5;
-        out.color.set(a * b ? "#d6004f" : "#7d8f94");
+        out.color.set(a * b ? hue.signal : "#7d8f94");
       },
     };
   },
@@ -339,7 +340,7 @@ export const motifs = {
   neurons: () => {
     const sizes = [4, 6, 6, 3];
     const place = (l: number, i: number): P3 => [(l - 1.5) * 0.95, 1.2 + (i - (sizes[l] - 1) / 2) * 0.4, 0];
-    const lit = sizes.map(() => glow("#1b7f8c"));
+    const lit = sizes.map(() => glow(hue.sea));
     const wires = new Float32Array((4 * 6 + 6 * 6 + 6 * 3) * 6);
     let w = 0;
     for (let l = 0; l < 3; l++) for (let a = 0; a < sizes[l]; a++) for (let b = 0; b < sizes[l + 1]; b++) { wires.set([...place(l, a), ...place(l + 1, b)], w); w += 6; }
@@ -350,7 +351,7 @@ export const motifs = {
         const k = (t * 1.6) % 5.5;
         lit.forEach((m, l) => {
           const on = Math.max(0, 1 - Math.abs(k - l) * 1.1);
-          m.color.set("#1b7f8c").lerp(new THREE.Color("#ff4d8a"), on);
+          m.color.set(hue.sea).lerp(new THREE.Color("#ff4d8a"), on);
           m.emissive.copy(m.color);
           m.emissiveIntensity = 0.1 + on * 0.7;
         });
@@ -417,7 +418,7 @@ export const motifs = {
     };
   },
   letters: () => {
-    const signs = [["ض", 0.95, "#d6004f"], ["a", 0.8, "#1b7f8c"], ["ع", 0.85, "#e09a1c"], ["R", 0.7, "#1b7f8c"], ["م", 0.75, "#d6004f"]] as const;
+    const signs = [["ض", 0.95, hue.signal], ["a", 0.8, hue.sea], ["ع", 0.85, "#e09a1c"], ["R", 0.7, hue.sea], ["م", 0.75, hue.signal]] as const;
     const planes = signs.map(([text, size, colour]) => glyph(text, size, colour));
     return { object: group(...planes), update: (t) => planes.forEach((p, i) => { p.position.set((i - 2) * 0.62, 1.2 + Math.sin(t * 1.1 + i * 1.3) * 0.35, (i % 2) * 0.3); p.rotation.y = Math.sin(t * 0.7 + i) * 0.4; }) };
   },
@@ -428,7 +429,7 @@ export const motifs = {
       hole.moveTo(-0.68, 0.12).lineTo(0.68, 0.12).lineTo(0.68, 1.3).quadraticCurveTo(0.62, 1.75, 0, 2.1).quadraticCurveTo(-0.62, 1.75, -0.68, 1.3).closePath();
       s.holes.push(hole);
     }, 0.3, paint.sea);
-    const light = glow("#f2b035");
+    const light = glow(hue.amber);
     const lantern = group(link([0, 0, 0], [0, -0.45, 0], 0.012, paint.ink), at(mesh(new THREE.OctahedronGeometry(0.22, 1), light), 0, -0.62, 0), at(rod(0.05, 0.13, 0.1, paint.ink), 0, -0.42, 0));
     return { object: group(frame, at(lantern, 0, 2.05, 0)), update: (t) => { lantern.rotation.z = Math.sin(t * 1.1) * 0.12; light.emissiveIntensity = 0.8 + Math.sin(t * 2.3) * 0.15; } };
   },

@@ -1,3 +1,4 @@
+import { hue } from "@/lib/hue";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
@@ -39,31 +40,31 @@ const matte = (color: string, roughness = 0.75) => new THREE.MeshStandardMateria
 
 /** One set of paints for every model, so day and night switch in one place. */
 export const paint = {
-  ink: matte("#07303b"),
-  white: matte("#f8fbfb"),
-  foam: matte("#cfe5e6"),
-  sea: matte("#1b7f8c"),
-  signal: matte("#d6004f"),
-  amber: matte("#f2b035"),
-  sand: matte("#e8d3ab", 0.95),
-  wood: matte("#b98552"),
-  green: matte("#3f9d6b"),
+  ink: matte(hue.ink),
+  white: matte(hue.white),
+  foam: matte(hue.foam),
+  sea: matte(hue.sea),
+  signal: matte(hue.signal),
+  amber: matte(hue.amber),
+  sand: matte(hue.sand, 0.95),
+  wood: matte(hue.wood),
+  green: matte(hue.green),
 };
 export type Paint = THREE.Material;
 
-const line = new THREE.LineBasicMaterial({ color: "#07303b" });
-export const lines = { ink: line, signal: new THREE.LineBasicMaterial({ color: "#d6004f" }) };
+const line = new THREE.LineBasicMaterial({ color: hue.ink });
+export const lines = { ink: line, signal: new THREE.LineBasicMaterial({ color: hue.signal }) };
 
 export function paintNight(n: number) {
   const mix = (material: { color: THREE.Color }, day: string, night: string) =>
     material.color.set(day).lerp(new THREE.Color(night), n);
-  mix(paint.ink, "#07303b", "#4f8590");
-  mix(paint.white, "#f8fbfb", "#d4e4e6");
-  mix(paint.foam, "#cfe5e6", "#8fb4ba");
-  mix(paint.signal, "#d6004f", "#ff5c93");
-  mix(paint.sand, "#e8d3ab", "#a89a7c");
-  mix(lines.ink, "#07303b", "#bfe0e2");
-  mix(lines.signal, "#d6004f", "#ff5c93");
+  mix(paint.ink, hue.ink, hue.nightInk);
+  mix(paint.white, hue.white, hue.nightWhite);
+  mix(paint.foam, hue.foam, hue.nightFoam);
+  mix(paint.signal, hue.signal, hue.nightSignal);
+  mix(paint.sand, hue.sand, hue.nightSand);
+  mix(lines.ink, hue.ink, hue.nightLine);
+  mix(lines.signal, hue.signal, hue.nightSignal);
 }
 
 export function box(w: number, h: number, d: number, material: Paint, radius = 0.05) {
@@ -142,7 +143,7 @@ export function settle(parts: THREE.Object3D[], step = 0.06, reach = 2.6) {
 
 type TextOptions = { size?: [number, number]; color?: string; back?: string; align?: CanvasTextAlign; end?: string; rtl?: boolean; px?: number };
 
-export function textTexture(text: string, { size = [512, 128], color = "#07303b", back, align = "center", end, rtl, px = 56 }: TextOptions = {}) {
+export function textTexture(text: string, { size = [512, 128], color = hue.ink, back, align = "center", end, rtl, px = 56 }: TextOptions = {}) {
   const canvas = document.createElement("canvas");
   [canvas.width, canvas.height] = size;
   const c = canvas.getContext("2d")!;
@@ -179,7 +180,7 @@ export function textTexture(text: string, { size = [512, 128], color = "#07303b"
 export function tag(text: string, height: number, options: TextOptions = {}) {
   const size = options.size ?? [512, 128];
   const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: textTexture(text, { back: "#f8fbfb", ...options, size }), depthTest: false, transparent: true }),
+    new THREE.SpriteMaterial({ map: textTexture(text, { back: hue.white, ...options, size }), depthTest: false, transparent: true }),
   );
   sprite.scale.set((height * size[0]) / size[1], height, 1);
   sprite.renderOrder = 10;

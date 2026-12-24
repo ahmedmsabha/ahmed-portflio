@@ -1,11 +1,12 @@
+import { hue } from "@/lib/hue";
 import * as THREE from "three";
 import { at, ball, box, clamp01, group, island, paint, peg, rod, scatter, settle, shade, smooth, textTexture, tube, type Model, type ModelContext } from "./kit";
 
 export const COVERS: [THREE.Material, string][] = [
   [paint.ink, "#ffffff"],
-  [paint.amber, "#07303b"],
+  [paint.amber, hue.ink],
   [paint.sea, "#ffffff"],
-  [paint.white, "#07303b"],
+  [paint.white, hue.ink],
   [paint.signal, "#ffffff"],
 ];
 

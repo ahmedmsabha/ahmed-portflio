@@ -1,3 +1,4 @@
+import { hue } from "@/lib/hue";
 import * as THREE from "three";
 import { STILL, at, ball, box, clamp01, easeOut, group, island, paint, rod, scatter, smooth, tag, type Model, type ModelContext, type Paint } from "./kit";
 import { makeFigure } from "./moments";
@@ -121,7 +122,7 @@ const sketches: Record<string, Sketch> = {
   "global-temperature-dashboard": {
     draw(add) {
       const cool = new THREE.Color("#2f7fa3");
-      const mild = new THREE.Color("#cfe5e6");
+      const mild = new THREE.Color(hue.foam);
       const hot = new THREE.Color("#d6334f");
       const bars = Array.from({ length: 30 }, (_, i) => {
         const k = clamp01(i / 29 + (scatter(i) - 0.5) * 0.22);
@@ -269,7 +270,7 @@ export function scores({ labels, values }: ModelContext): Model {
 export function signal(): Model {
   const CLOCKS = 18;
   const state = (clock: number) => (clock < 5 ? 0 : clock < 15 ? 1 : 2);
-  const colours = ["#d6004f", "#3f9d6b", "#f2b035"];
+  const colours = [hue.signal, hue.green, hue.amber];
   const lamps = colours.map((color) => new THREE.MeshStandardMaterial({ color, emissive: color, roughness: 0.4 }));
   const housing = group(
     at(rod(0.09, 0.12, 1.1, paint.ink), 0, 0.55, 0),

@@ -1,12 +1,14 @@
+import { hue } from "@/lib/hue";
 import * as THREE from "three";
 import { STILL, at, box, easeOut, group, island, paint, scatter, type Model, type ModelContext } from "./kit";
 import { FONT, print, wrap } from "./library";
 import { makeFigure } from "./moments";
 
 const BANDS = [
-  [paint.sea, "#1b7f8c"],
-  [paint.amber, "#f2b035"],
-  [paint.signal, "#d6004f"],
+  [paint.sea, hue.sea],
+  [paint.amber, hue.amber],
+  [paint.signal, hue.signal],
+  [paint.green, hue.green],
 ] as const;
 
 /** A framed sheet with the course and who gave it. It is a drawing, so it copies no issuer's logo or layout. */
@@ -16,16 +18,16 @@ function frame(title: string, issuer: string, kind: number, w: number, h: number
     new THREE.PlaneGeometry(w * 0.9, h * 0.87),
     print(px, Math.round((px * h * 0.87) / (w * 0.9)), (c) => {
       const [W, H] = [c.canvas.width, c.canvas.height];
-      c.fillStyle = "#f8fbfb";
+      c.fillStyle = hue.white;
       c.fillRect(0, 0, W, H);
       c.fillStyle = colour;
       c.fillRect(0, 0, W, H * 0.07);
       c.textBaseline = "top";
-      c.fillStyle = "#07303b";
+      c.fillStyle = hue.ink;
       const size = W * (title.length > 34 ? 0.085 : 0.1);
       c.font = `640 ${size}px ${FONT}`;
       wrap(c, title, W * 0.08, H * 0.17, W * 0.86, size * 1.22);
-      c.fillStyle = "#3f626b";
+      c.fillStyle = hue.soft;
       c.font = `500 ${W * 0.068}px ${FONT}`;
       c.textBaseline = "bottom";
       c.fillText(issuer, W * 0.08, H * 0.92, W * 0.64);
@@ -54,7 +56,7 @@ export function gallery({ labels, values, rtl }: ModelContext): Model {
     root.add(holder);
     return { holder, card, home: new THREE.Vector3(), out: 0, lean: (scatter(i + 3) - 0.5) * 0.05 };
   });
-  const ledges = Array.from({ length: 6 }, () => {
+  const ledges = Array.from({ length: 7 }, () => {
     const ledge = group(at(box(1, 0.1, 0.5, paint.wood, 0.02), 0, -0.05, 0.1), at(box(1, 0.16, 0.06, paint.wood, 0.02), 0, 0, 0.35));
     root.add(ledge);
     return ledge;
@@ -64,7 +66,7 @@ export function gallery({ labels, values, rtl }: ModelContext): Model {
   const arrange = (next: number) => {
     across = next;
     const rows: number[][] = [];
-    for (const kind of [0, 1, 2]) {
+    for (const kind of [0, 1, 2, 3]) {
       const own = values.flatMap((v, i) => (v === kind ? [i] : []));
       const deep = Math.ceil(own.length / across);
       const each = Math.ceil(own.length / deep);

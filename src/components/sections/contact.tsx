@@ -1,3 +1,4 @@
+import { Tide } from "@/components/motion";
 import { site } from "@/data/site";
 import { useCopy } from "@/i18n/use-copy";
 
@@ -11,6 +12,7 @@ export function Contact() {
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="sea-end">
+      <Tide />
       <div className="wrap py-24 md:py-36">
         <h2 id="contact-title" className="text-5xl font-semibold tracking-tight md:text-7xl rtl:tracking-normal">
           {ui.contactTitle}
