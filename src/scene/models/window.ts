@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { at, ball, box, clamp01, easeOut, group, island, paint, rod, scatter, smooth, tag, type Model, type ModelContext, type Paint } from "./kit";
+import { STILL, at, ball, box, clamp01, easeOut, group, island, paint, rod, scatter, smooth, tag, type Model, type ModelContext, type Paint } from "./kit";
 import { makeFigure } from "./moments";
 import { pane, screen } from "./products";
 import { things } from "./shelf";
@@ -229,9 +229,9 @@ export async function windowed({ labels: [image, sketch, figure], values, rtl }:
         part.position.z = home + (1 - settled) * 1.4;
         part.visible = settled > 0.02;
       });
-      const time = seen > 50 ? 2.4 : Math.max(0, seen - 1.6);
+      const time = seen === STILL ? 2.4 : Math.max(0, seen - 1.6);
       if (seen > 1.6 || time) move?.(time);
-      shown?.update?.(seen > 50 ? 6.3 : seen);
+      shown?.update?.(seen === STILL ? 6.3 : seen);
     },
   };
 }

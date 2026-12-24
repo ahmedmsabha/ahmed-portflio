@@ -173,6 +173,9 @@
 
 /* Links and buttons */
 .text-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
   cursor: pointer;
   font-weight: 500;
   text-decoration: underline;
@@ -638,6 +641,10 @@
   aspect-ratio: 0.82;
 }
 
+.model-gallery {
+  aspect-ratio: 0.62;
+}
+
 .model-group {
   aspect-ratio: 2;
 }
@@ -648,6 +655,9 @@
   }
   .model-wall {
     aspect-ratio: 2.7;
+  }
+  .model-gallery {
+    aspect-ratio: 2.15;
   }
 }
 
@@ -895,6 +905,8 @@
 }
 
 .mail {
+  display: inline-block;
+  padding-block: 0.6rem;
   font-size: clamp(1.25rem, 5vw, 3.5rem);
   font-weight: 600;
   letter-spacing: -0.02em;

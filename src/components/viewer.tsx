@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Undo2, X } from "lucide-react";
 import { Model } from "@/components/model";
 import { TextLink } from "@/components/section";
 import { courses, terms, type Field, type Mark } from "@/data/courses";
+import { certificateFields, certificates, proof, proofSite } from "@/data/certificates";
 import { stories } from "@/data/stories";
 import { toolGroups, tools } from "@/data/tools";
 import { exhibits } from "@/data/works";
@@ -128,6 +129,45 @@ function StoryView({ index }: { index: number }) {
   );
 }
 
+function CertificateView({ index }: { index: number }) {
+  const { ui, tx } = useCopy();
+  const item = certificates[index];
+  const labels = useMemo(() => [item.title, item.issuer, item.figure], [item]);
+  const values = useMemo(() => [item.group], [item]);
+  return (
+    <>
+      <figure className="viewer-model">
+        <Model key={item.id} name="certificate" label={ui.certificateLabel.replace("{scene}", tx(item.shows))} labels={labels} values={values} />
+      </figure>
+      <div className="viewer-text">
+        <Dialog.Title className="viewer-title">
+          <bdi lang="en">{item.title}</bdi>
+        </Dialog.Title>
+        <p className="mt-2 text-muted-foreground">
+          <bdi lang="en">{item.issuer}</bdi>
+          <br />
+          {tx(item.issued)}
+          {ui.comma}
+          {tx(certificateFields[item.group])}
+        </p>
+        <Dialog.Description className="mt-5 max-w-[46ch] text-lg">{tx(item.about)}</Dialog.Description>
+        <h3 className="mt-6 font-semibold">{ui.certCovers}</h3>
+        <ul className="mt-2 grid list-disc gap-2 ps-5 marker:text-primary">
+          {item.points.map((point) => (
+            <li key={point.en}>{tx(point)}</li>
+          ))}
+        </ul>
+        <p className="mt-6">
+          <TextLink href={proof(item)}>{ui.certProof.replace("{site}", proofSite(item))}</TextLink>
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {ui.credentialId} <bdi>{item.id}</bdi>
+        </p>
+      </div>
+    </>
+  );
+}
+
 /** More objects than this would crowd the island. The list beside it names every project. */
 const AROUND = 7;
 
@@ -200,6 +240,8 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
                 <WorkView index={list[at]} />
               ) : kind === "story" ? (
                 <StoryView index={list[at]} />
+              ) : kind === "certificate" ? (
+                <CertificateView index={list[at]} />
               ) : (
                 <ToolView key={list[at]} index={list[at]} onProject={(project) => move({ kind: "work", list: tools[list[at]].projects, at: project, from: shown })} />
               )}

@@ -490,36 +490,3 @@ export const community: { label: Text; items: Entry[] }[] = [
   },
 ];
 
-export const certificateGroups = [
-  {
-    label: s("AI", "الذكاء الاصطناعي"),
-    items: [
-      { title: "Building with the Claude API", issuer: "Anthropic", issued: s("Aug 2026", "آب 2026"), id: "k4i2s2p3vda3" },
-      { title: "Claude 101", issuer: "Anthropic", issued: s("Aug 2026", "آب 2026"), id: "zttatimcozh6" },
-      { title: "Claude Code 101", issuer: "Anthropic", issued: s("Jul 2026", "تموز 2026"), id: "8bhn8xhuf2w9" },
-      { title: "AI Fluency Framework & Foundations", issuer: "Anthropic", issued: s("Jul 2026", "تموز 2026"), id: "fhf5emboi3uj" },
-      { title: "Machine Learning Introduction for Everyone", issuer: "IBM", issued: s("Nov 2025", "تشرين الثاني 2025"), id: "Z9H1355M3F1C" },
-      { title: "Developing with GitHub Copilot and VS Code", issuer: "Microsoft", issued: s("Aug 2024", "آب 2024"), id: "VEPFTLYC03FH" },
-    ],
-  },
-  {
-    label: s("Web and mobile", "الويب والموبايل"),
-    items: [
-      { title: "Advanced React", issuer: "Meta", issued: s("Nov 2024", "تشرين الثاني 2024"), id: "PO8GJJBF3BHP" },
-      { title: "React Basics", issuer: "Meta", issued: s("Nov 2024", "تشرين الثاني 2024"), id: "KUS2TBF1OB5Q" },
-      { title: "Introduction to Front-End Development", issuer: "Meta", issued: s("Aug 2024", "آب 2024"), id: "GIWR2T9PA61Q" },
-      { title: "Introduction to Back-End Development", issuer: "Meta", issued: s("Nov 2024", "تشرين الثاني 2024"), id: "KLHEGZ5PZRER" },
-      { title: "Introduction to HTML, CSS, & JavaScript", issuer: "IBM", issued: s("Nov 2024", "تشرين الثاني 2024"), id: "UXQ2CLOLY624" },
-      { title: "Get Started with Android App Development", issuer: "SkillUp", issued: s("Nov 2024", "تشرين الثاني 2024"), id: "BKOU8LVHH5QW" },
-    ],
-  },
-  {
-    label: s("Data", "البيانات"),
-    items: [
-      { title: "Python for Data Science, AI & Development", issuer: "IBM", issued: s("Aug 2026", "آب 2026"), id: "HDDQ6Z090XD8" },
-      { title: "Foundations: Data, Data, Everywhere", issuer: "Google", issued: s("Oct 2025", "تشرين الأول 2025"), id: "Y098SUWVHBR0" },
-      { title: "Understanding Research Methods", issuer: "University of London (SOAS)", issued: s("Feb 2026", "شباط 2026"), id: "HI94FC8VH800" },
-      { title: "Welcome to Game Theory", issuer: "The University of Tokyo", issued: s("Jun 2026", "حزيران 2026"), id: "9R9HHXX6EJDH" },
-    ],
-  },
-];

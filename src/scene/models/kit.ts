@@ -7,6 +7,9 @@ export type ModelContext = {
   values: number[];
 };
 
+/** `seen` for a visitor who wants no motion: every entrance has finished. */
+export const STILL = 60;
+
 export type Frame = {
   time: number;
   /** Seconds since the model first came into view. */

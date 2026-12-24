@@ -17,6 +17,8 @@ export type ShoreStats = { first: number; stable: number; kept: number; total: n
 export type ShoreScene = {
   setProgress: (value: number) => void;
   setNight: (night: boolean) => void;
+  /** Stops the sea and the kite. The scene still answers to scrolling. */
+  setStill: (still: boolean) => void;
   setVisible: (visible: boolean) => void;
   dispose: () => void;
 };
@@ -293,6 +295,8 @@ export async function createShoreScene({ canvas, model, mirrored, night, onReady
   let nightTarget = night ? 1 : 0;
   let time = 4;
   let last = 0;
+  let still = false;
+  let stirred = 0;
   let sinceDetection = 1;
   let sinceStats = 1;
   const dayFog = new THREE.Color(DAY.fog), nightFog = new THREE.Color(NIGHT.fog);
@@ -303,7 +307,7 @@ export async function createShoreScene({ canvas, model, mirrored, night, onReady
   function frame(now: number) {
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
     last = now;
-    time += dt;
+    time += still ? 0 : dt;
     progress += (target - progress) * (1 - Math.exp(-dt * 7));
     shared.uTime.value = time;
 
@@ -379,6 +383,8 @@ export async function createShoreScene({ canvas, model, mirrored, night, onReady
       }
     }
     renderer.render(scene, camera);
+    // At rest: wait until something changes.
+    if (still && now - stirred > 1200 && Math.abs(target - progress) < 0.0005) renderer.setAnimationLoop(null);
   }
 
   // Compile shaders and upload textures in small steps before the first frame, so the page never freezes.
@@ -393,7 +399,13 @@ export async function createShoreScene({ canvas, model, mirrored, night, onReady
   let visible = true;
   const play = () => {
     last = 0;
+    stirred = performance.now();
     renderer.setAnimationLoop(visible && !document.hidden ? frame : null);
+  };
+  const wake = () => {
+    const resting = performance.now() - stirred > 1200;
+    if (resting) play();
+    else stirred = performance.now();
   };
   document.addEventListener("visibilitychange", play);
   play();
@@ -402,9 +414,15 @@ export async function createShoreScene({ canvas, model, mirrored, night, onReady
   return {
     setProgress: (value) => {
       target = value;
+      if (still) wake();
     },
     setNight: (value) => {
       nightTarget = value ? 1 : 0;
+      if (still) wake();
+    },
+    setStill: (value) => {
+      still = value;
+      play();
     },
     setVisible: (value) => {
       if (value === visible) return;

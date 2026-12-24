@@ -34,6 +34,8 @@ Clicking a book or an object calls `onPick` on `<Model>`, and `src/components/vi
 
 - Courses are in `src/data/courses.ts`, copied from the two transcripts. To add one, add a line with its term, code, mark, field, figure and name.
 - What each project's window says is in `src/data/works.ts`.
+- Certificates are in `src/data/certificates.ts`. Copy each credential ID from the issuer's page: `proof()` turns it into the link visitors use to check it.
+- `src/lib/motion.ts` is the pause switch in the header. Anything new that moves by itself must stop when `isStill()` is true.
 - `gaza.ts` is real data from the MedRelay map: OCHA boundaries and 2026 rates for acute watery diarrhoea.
 - The Almulhim screens in `public/work/` are the unreleased version with demo data.
 

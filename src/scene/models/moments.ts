@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { at, ball, box, group, paint, peg, rod, scatter, shade, smooth, tube, type Paint } from "./kit";
+import { lessons } from "./lessons";
 import { glow, link, makeMotif, mesh, motifs, torus, type Motif, type P3 } from "./motifs";
 
 const cone = (r: number, h: number, material: Paint, sides = 28) => mesh(new THREE.ConeGeometry(r, h, sides), material);
@@ -307,6 +308,6 @@ const moments = {
   },
 } satisfies Record<string, () => Motif>;
 
-const figures: Record<string, () => Motif> = { ...motifs, ...moments };
-export type FigureName = keyof typeof motifs | keyof typeof moments;
+const figures: Record<string, () => Motif> = { ...motifs, ...moments, ...lessons };
+export type FigureName = keyof typeof motifs | keyof typeof moments | keyof typeof lessons;
 export const makeFigure = (name: string): Motif => figures[name]();

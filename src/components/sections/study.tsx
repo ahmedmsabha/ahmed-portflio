@@ -2,7 +2,8 @@ import { useState, type CSSProperties } from "react";
 import { Model } from "@/components/model";
 import { useMark } from "@/components/viewer";
 import { useViewer } from "@/components/viewer-context";
-import { certificateGroups, degrees } from "@/data/content";
+import { certificateFields, certificates } from "@/data/certificates";
+import { degrees } from "@/data/content";
 import { courses, FIELDS, featured, shelved, terms } from "@/data/courses";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Section } from "@/components/section";
@@ -127,6 +128,66 @@ function Library() {
   );
 }
 
+const certificateLabels = [...certificates.map((item) => item.title), ...certificates.map((item) => item.issuer)];
+const certificateKinds = certificates.map((item) => item.group);
+
+function Certificates() {
+  const { ui, tx } = useCopy();
+  const { openCertificate } = useViewer();
+  const [focus, setFocus] = useState(-1);
+  return (
+    <div className="mt-24 md:mt-32">
+      <h3 className="text-2xl font-semibold tracking-tight md:text-3xl rtl:tracking-normal">{ui.certTitle}</h3>
+      <p className="mt-3 max-w-[58ch] text-muted-foreground">{ui.certNote}</p>
+      <Model
+        name="gallery"
+        label={ui.galleryLabel}
+        labels={certificateLabels}
+        values={certificateKinds}
+        focus={focus}
+        onPick={openCertificate}
+        onHover={setFocus}
+        className="model-gallery mt-6"
+      />
+      <p className="model-hint">{focus >= 0 ? <bdi>{certificates[focus].title}</bdi> : ui.galleryHint}</p>
+      <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-3">
+        {certificateFields.map((field, group) => (
+          <section key={field.en} aria-label={tx(field)}>
+            <h4 className="text-lg font-semibold">{tx(field)}</h4>
+            <ul className="mt-2">
+              {certificates.map((item, index) =>
+                item.group === group ? (
+                  <li
+                    key={item.id}
+                    className="relative border-b border-border py-3"
+                    onPointerEnter={() => setFocus(index)}
+                    onPointerLeave={() => setFocus(-1)}
+                  >
+                    <button
+                      type="button"
+                      className="row-button font-medium"
+                      onClick={() => openCertificate(index)}
+                      onFocus={() => setFocus(index)}
+                      onBlur={() => setFocus(-1)}
+                    >
+                      <bdi lang="en">{item.title}</bdi>
+                    </button>
+                    <p className="text-sm text-muted-foreground">
+                      <bdi lang="en">{item.issuer}</bdi>
+                      {ui.comma}
+                      {tx(item.issued)}
+                    </p>
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const names = { en: shelved.map((index) => courses[index].name.en), ar: shelved.map((index) => courses[index].name.ar) };
 const spines = { en: featured.map((index) => courses[index].name.en), ar: featured.map((index) => courses[index].name.ar) };
 const marks = featured.map((index) => Number(courses[index].mark));
@@ -168,38 +229,7 @@ export function Study() {
       </div>
       <Library />
 
-      <div className="mt-24 grid gap-6 md:mt-32 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-4">
-          <h3 className="text-2xl font-semibold tracking-tight md:text-3xl rtl:tracking-normal">{ui.certTitle}</h3>
-          <p className="mt-3 max-w-[36ch] text-sm text-muted-foreground">{ui.certNote}</p>
-        </div>
-        <Accordion className="lg:col-span-8" defaultValue={[certificateGroups[0].label.en]}>
-          {certificateGroups.map((group) => (
-            <AccordionItem key={group.label.en} value={group.label.en}>
-              <AccordionTrigger className="py-4 text-start text-lg font-semibold">
-                {tx(group.label)}
-              </AccordionTrigger>
-              <AccordionContent>
-                <ul className="grid gap-4 pb-4 sm:grid-cols-2">
-                  {group.items.map((item) => (
-                    <li key={item.id}>
-                      <p className="font-medium" dir="ltr">
-                        <span className="block rtl:text-end">{item.title}</span>
-                      </p>
-                      <p className="text-muted-foreground">
-                        <bdi>{item.issuer}</bdi>, {tx(item.issued)}
-                      </p>
-                      <p className="text-muted-foreground">
-                        {ui.credentialId} <bdi>{item.id}</bdi>
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </div>
+      <Certificates />
     </Section>
   );
 }

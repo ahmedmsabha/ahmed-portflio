@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, Moon, Sun } from "lucide-react";
+import { Menu, Moon, Pause, Play, Sun } from "lucide-react";
 import { useCopy } from "@/i18n/use-copy";
+import { setStill, useStill } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -20,6 +21,9 @@ export function Header() {
   const { locale, ui } = useCopy();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const still = useStill();
+  const motionLabel = still ? ui.playMotion : ui.pauseMotion;
+  const MotionIcon = still ? Play : Pause;
   const [current, setCurrent] = useState("");
 
   useEffect(() => {
@@ -76,7 +80,17 @@ export function Header() {
           >
             {ui.langLabel}
           </Link>
-          <Button variant="ghost" size="icon" className="size-11 rounded-full" aria-label={ui.theme} onClick={toggleTheme}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hidden size-11 rounded-full lg:inline-flex"
+            aria-label={motionLabel}
+            title={motionLabel}
+            onClick={() => setStill(!still)}
+          >
+            <MotionIcon />
+          </Button>
+          <Button variant="ghost" size="icon" className="size-11 rounded-full" aria-label={ui.theme} title={ui.theme} onClick={toggleTheme}>
             <Sun className="hidden dark:block" />
             <Moon className="block dark:hidden" />
           </Button>
@@ -86,7 +100,7 @@ export function Header() {
             >
               <Menu />
             </SheetTrigger>
-            <SheetContent side={locale === "ar" ? "left" : "right"} className="w-72">
+            <SheetContent side={locale === "ar" ? "left" : "right"} className="w-72" closeLabel={ui.close}>
               <SheetHeader>
                 <SheetTitle >{ui.menu}</SheetTitle>
               </SheetHeader>
@@ -102,6 +116,16 @@ export function Header() {
                   </a>
                 ))}
               </nav>
+              <div className="border-t border-border px-4 pt-3">
+                <button
+                  type="button"
+                  className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-base hover:bg-muted"
+                  onClick={() => setStill(!still)}
+                >
+                  <MotionIcon className="size-4" aria-hidden />
+                  {motionLabel}
+                </button>
+              </div>
             </SheetContent>
           </Sheet>
         </div>

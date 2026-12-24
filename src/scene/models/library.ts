@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { at, box, clamp01, easeOut, group, island, paint, scatter, shade, smooth, type Model, type ModelContext } from "./kit";
+import { STILL, at, box, clamp01, easeOut, group, island, paint, scatter, shade, smooth, type Model, type ModelContext } from "./kit";
 import { makeFigure } from "./moments";
 import { COVERS } from "./study";
 
-const FONT = '"Alexandria Variable", sans-serif';
+export const FONT = '"Alexandria Variable", sans-serif';
 
-function print(width: number, height: number, draw: (c: CanvasRenderingContext2D) => void) {
+export function print(width: number, height: number, draw: (c: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement("canvas");
   [canvas.width, canvas.height] = [width, height];
   draw(canvas.getContext("2d")!);
@@ -16,7 +16,7 @@ function print(width: number, height: number, draw: (c: CanvasRenderingContext2D
 }
 
 /** Breaks a title over lines that fit, and returns how many it needed. */
-function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, room: number, step: number) {
+export function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, room: number, step: number) {
   let row = "";
   let count = 0;
   const flush = () => c.fillText(row, x, y + count++ * step);
@@ -93,7 +93,7 @@ export function bookcase({ labels, values, rtl }: ModelContext): Model {
     update({ seen, focus }) {
       books.forEach((item, i) => {
         const drop = easeOut((seen - item.order) / 0.8);
-        item.out += ((i === focus ? 1 : 0) - item.out) * (seen > 50 ? 1 : 0.16);
+        item.out += ((i === focus ? 1 : 0) - item.out) * (seen === STILL ? 1 : 0.16);
         item.book.position.set(0, (1 - drop) * 0.9, item.out * 0.62);
         item.book.rotation.x = item.out * 0.16;
         item.book.scale.setScalar(Math.max(0.001, drop));
@@ -205,7 +205,7 @@ export function openbook({ labels: [title, figure, code, mark], values, rtl }: M
       risen.scale.setScalar(Math.max(0.001, rise));
       risen.rotation.y = (1 - rise) * side * 1.6;
       // With motion turned off, hold a moment that shows the whole idea.
-      motif.update?.(seen > 50 ? 6.3 : Math.max(0, seen - 1.4));
+      motif.update?.(seen === STILL ? 6.3 : Math.max(0, seen - 1.4));
       risen.visible = clamp01(rise) > 0;
     },
   };

@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { paintNight, type Frame, type Model, type ModelContext } from "./kit";
+import { isStill, onMotionChange } from "@/lib/motion";
+import { STILL, paintNight, type Frame, type Model, type ModelContext } from "./kit";
 import { builders, type ModelName } from "./builders";
 
 type Slot = {
@@ -37,7 +38,6 @@ export type ModelHandle = {
   dispose: () => void;
 };
 
-const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 const slots = new Set<Slot>();
 const pointer = new THREE.Vector2(0.5, 0.5);
 let renderer: THREE.WebGLRenderer | undefined;
@@ -62,10 +62,12 @@ function getRenderer() {
     passive: true,
   });
   document.addEventListener("visibilitychange", wake);
-  new MutationObserver(() => {
+  const redraw = () => {
     for (const slot of slots) slot.dirty = true;
     wake();
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  };
+  onMotionChange(redraw);
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   return renderer;
 }
 
@@ -84,6 +86,7 @@ function measure(slot: Slot) {
 
 function aim(slot: Slot, dt: number) {
   const { camera, model } = slot;
+  const still = isStill();
   const [halfWidth, halfHeight] = model.fit;
   const tan = Math.tan((camera.fov * Math.PI) / 360);
   const distance = Math.max(halfHeight / tan, halfWidth / (tan * camera.aspect)) * 1.12;
@@ -93,7 +96,7 @@ function aim(slot: Slot, dt: number) {
     // Come home slowly after a drag.
     slot.turn *= Math.exp(-dt * 0.35);
   }
-  const sway = calm.matches ? 0 : (model.sway ?? 0.35);
+  const sway = still ? 0 : (model.sway ?? 0.35);
   slot.tilt.x += ((pointer.x - 0.5) * sway - slot.tilt.x) * (1 - Math.exp(-dt * 4));
   slot.tilt.y += ((pointer.y - 0.5) * sway * 0.4 - slot.tilt.y) * (1 - Math.exp(-dt * 4));
   const yaw = (model.yaw ?? 0.5) - slot.turn - slot.tilt.x;
@@ -134,9 +137,10 @@ function tick(now: number) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
   last = now;
   const gl = getRenderer();
+  const still = isStill();
   const target = document.documentElement.classList.contains("dark") ? 1 : 0;
   if (night !== target) {
-    night = night < 0 || calm.matches ? target : THREE.MathUtils.damp(night, target, 6, dt);
+    night = night < 0 || still ? target : THREE.MathUtils.damp(night, target, 6, dt);
     if (Math.abs(night - target) < 0.01) night = target;
     paintNight(night);
   }
@@ -144,13 +148,13 @@ function tick(now: number) {
   const covered = [...slots].some((slot) => slot.front);
   for (const slot of slots) {
     if (!slot.visible || !slot.canvas.width || (covered && !slot.front)) continue;
-    if (calm.matches && !slot.dirty && !slot.held && !again) continue;
+    if (still && !slot.dirty && !slot.held && !again) continue;
     slot.dirty = false;
-    again ||= !calm.matches || slot.held;
+    again ||= !still || slot.held;
     const { canvas, scene, frame, model } = slot;
     slot.started ||= now;
-    frame.time += calm.matches ? 0 : dt;
-    frame.seen = calm.matches ? 60 : (now - slot.started) / 1000;
+    frame.time += still ? 0 : dt;
+    frame.seen = still ? STILL : (now - slot.started) / 1000;
     frame.focus = slot.asked >= 0 ? slot.asked : model.picks ? slot.hover : -1;
     model.update?.(frame);
     aim(slot, dt);

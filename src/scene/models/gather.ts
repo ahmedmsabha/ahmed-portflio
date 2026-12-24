@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { at, box, easeOut, group, island, paint, scatter, smooth, tag, textTexture, type Model, type ModelContext, type Paint } from "./kit";
+import { STILL, at, box, easeOut, group, island, paint, scatter, smooth, tag, textTexture, type Model, type ModelContext, type Paint } from "./kit";
 import { makeFigure } from "./moments";
 import { things } from "./shelf";
 
@@ -17,11 +17,11 @@ function stand(names: string[], size: number) {
 }
 type Standing = ReturnType<typeof stand>[number];
 function point(item: Standing, on: boolean, seen: number) {
-  item.out += ((on ? 1 : 0) - item.out) * (seen > 50 ? 1 : 0.15);
+  item.out += ((on ? 1 : 0) - item.out) * (seen === STILL ? 1 : 0.15);
   item.object.position.y = item.out * 0.22;
   item.object.rotation.y = item.out * -0.35;
 }
-const clock = (seen: number, offset = 0) => (seen > 50 ? 6.3 : seen + offset);
+const clock = (seen: number, offset = 0) => (seen === STILL ? 6.3 : seen + offset);
 
 /** The figures of one group, side by side on a strip of sand. */
 export function gather({ labels, rtl }: ModelContext): Model {
@@ -198,7 +198,7 @@ export function wall({ labels, values, rtl }: ModelContext): Model {
     update({ seen, focus }) {
       bricks.forEach((item, i) => {
         const drop = easeOut((seen - item.home.y * 0.22 - scatter(i) * 0.3) / 0.8);
-        item.out += ((i === focus ? 1 : 0) - item.out) * (seen > 50 ? 1 : 0.18);
+        item.out += ((i === focus ? 1 : 0) - item.out) * (seen === STILL ? 1 : 0.18);
         item.holder.position.copy(item.home);
         item.holder.position.y += (1 - drop) * 3;
         item.holder.rotation.z = (1 - drop) * (scatter(i + 4) - 0.5) * 1.6;
@@ -226,7 +226,7 @@ export function scene({ labels: [name], rtl }: ModelContext): Model {
       holder.position.y = (1 - land) * 2.6;
       holder.rotation.y = (1 - land) * side * -4;
       holder.scale.setScalar(Math.max(0.001, 0.3 + land * 0.7));
-      figure.update?.(clock(Math.max(0, seen > 50 ? seen : seen - 0.5)));
+      figure.update?.(clock(Math.max(0, seen === STILL ? seen : seen - 0.5)));
     },
   };
 }
@@ -269,7 +269,7 @@ export function tool({ labels: [name, ...used], values, rtl }: ModelContext): Mo
         const spread = Math.min(Math.PI * 1.35, (moved.length - 1) * 0.62);
         const a = Math.PI / 2 + side * (spread / 2 - (moved.length > 1 ? (i / (moved.length - 1)) * spread : 0));
         item.holder.position.set(Math.cos(a) * 2.2 * out, smooth(1 - out) * 1.4, Math.sin(a) * 2 * out - 0.1);
-        item.out += ((i === focus ? 1 : 0) - item.out) * (seen > 50 ? 1 : 0.15);
+        item.out += ((i === focus ? 1 : 0) - item.out) * (seen === STILL ? 1 : 0.15);
         item.holder.scale.setScalar(Math.max(0.001, out * (0.85 + item.out * 0.18)));
         item.update?.(clock(seen, i));
       });

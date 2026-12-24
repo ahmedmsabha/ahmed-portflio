@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/data/site";
 import { useCopy } from "@/i18n/use-copy";
+import { isStill, onMotionChange } from "@/lib/motion";
 import type { ShoreScene } from "@/scene/shore-scene";
 
 /** Scroll progress at which each caption takes over. 0 is the opening view. */
@@ -37,9 +38,9 @@ export function Hero() {
     const surface = canvas.current;
     if (!section || !surface) return;
 
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     let scene: ShoreScene | undefined;
     let cancelled = false;
+    let started = false;
 
     const progress = () => {
       const room = section.offsetHeight - window.innerHeight;
@@ -56,6 +57,7 @@ export function Hero() {
     const viewWatcher = new IntersectionObserver(([entry]) => scene?.setVisible(entry.isIntersecting));
 
     async function start() {
+      started = true;
       try {
         await settled();
         if (cancelled) return;
@@ -78,6 +80,7 @@ export function Hero() {
         if (cancelled) return made.dispose();
         scene = made;
         scene.setNight(isNight());
+        if (isStill()) scene.setStill(true);
         onScroll();
         viewWatcher.observe(section!);
       } catch {
@@ -86,13 +89,21 @@ export function Hero() {
       }
     }
 
-    if (calm.matches) setState("still");
+    if (isStill()) setState("still");
     else void start();
+    const stopListening = onMotionChange(() => {
+      scene?.setStill(isStill());
+      // The live scene is taller than the picture, so swap it in only where the page won’t jump.
+      if (started || isStill() || window.scrollY > window.innerHeight * 0.5) return;
+      setState("loading");
+      void start();
+    });
 
     themeWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelled = true;
+      stopListening();
       window.removeEventListener("scroll", onScroll);
       themeWatcher.disconnect();
       viewWatcher.disconnect();

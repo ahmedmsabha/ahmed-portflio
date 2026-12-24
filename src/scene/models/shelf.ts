@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { at, ball, box, easeOut, group, paint, rod, shade, tube, type Model } from "./kit";
+import { STILL, at, ball, box, easeOut, group, paint, rod, shade, tube, type Model } from "./kit";
 
 const star = (r: number, depth: number) => {
   const s = new THREE.Shape();
@@ -150,7 +150,7 @@ export function shelf(): Model {
     update({ time, seen, focus, kept }) {
       items.forEach((item, i) => {
         const stays = kept.size === 0 || kept.has(i);
-        const k = seen > 50 ? 1 : 0.13;
+        const k = seen === STILL ? 1 : 0.13;
         item.scale += ((stays ? 1 : 0) - item.scale) * k;
         item.lift += ((i === focus ? 0.22 : 0) - item.lift) * k;
         item.turn += ((i === focus ? 1 : 0) - item.turn) * k;
