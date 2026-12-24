@@ -24,9 +24,9 @@ export default function App() {
       <Header />
       <main id="main">
         <Hero />
+        <Study />
         <Research />
         <Engineering />
-        <Study />
         <Community />
         <Contact />
       </main>

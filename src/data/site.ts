@@ -7,5 +7,6 @@ export const site = {
   phone: "+970 595 791 588",
   phoneHref: "tel:+970595791588",
   github: "https://github.com/ahmedmsabha",
+  cv: "/Ahmed_Abu_Sabha_CV.pdf",
   linkedin: "https://linkedin.com/in/ahmedmsabha",
 } as const;

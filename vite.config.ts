@@ -43,13 +43,13 @@ const config: UserConfig & {
           fileName: "robots.txt",
           source: `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
         });
-        const urls = ["/", "/ar"];
+        const urls = ["/", "/ar/"];
         const alternates = urls
           .map(
             (path) => `  <url>
     <loc>${siteUrl}${path}</loc>
     <xhtml:link rel="alternate" hreflang="en" href="${siteUrl}/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="${siteUrl}/ar"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="${siteUrl}/ar/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}/"/>
   </url>`,
           )

@@ -21,6 +21,11 @@ export function Contact() {
             {site.email}
           </a>
         </p>
+        <p className="mt-10">
+          <a href={site.cv} download className="btn btn-foam">
+            {ui.downloadCv}
+          </a>
+        </p>
         <dl className="mt-14 flex flex-wrap gap-x-14 gap-y-6">
           {links.map((link) => (
             <div key={link.href}>

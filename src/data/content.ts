@@ -1,3 +1,5 @@
+import type { ModelName } from "@/scene/models/builders";
+
 export type Text = { en: string; ar: string };
 
 const s = (en: string, ar: string): Text => ({ en, ar });
@@ -42,6 +44,9 @@ export const modules = [
 ];
 
 export type Work = {
+  model: ModelName;
+  /** What the model shows, for people who can’t see it. */
+  shows: Text;
   name: Text;
   dates: Text;
   /** What state the work is really in. Shown on the page, never hidden. */
@@ -52,6 +57,8 @@ export type Work = {
 };
 
 export const diseaseMap: Work = {
+  model: "map",
+  shows: s("A raised map of the Gaza Strip. Khan Younis stands tallest at 49 suspected cases of acute watery diarrhoea per 1,000 consultations, then North Gaza at 37, Gaza at 34, Rafah at 31 and Deir Al-Balah at 30.", "مجسّم لقطاع غزة. خان يونس الأعلى بـ49 حالة إسهال مائي حاد مشتبهًا بها لكل 1,000 استشارة، ثم شمال غزة 37، وغزة 34، ورفح 31، ودير البلح 30."),
   name: s("Gaza Disease & Care Map", "خريطة الأمراض والرعاية في غزة"),
   dates: s("Nov 2026", "تشرين الثاني 2026"),
   status: s("Live. Shows suspected cases only.", "منشورة. تعرض الحالات المشتبه بها فقط."),
@@ -64,6 +71,8 @@ export const diseaseMap: Work = {
 };
 
 export const classifier: Work = {
+  model: "beads",
+  shows: s("A tray of 42 beads. Forty-one sit in their places and one has rolled off.", "صينية فيها 42 خرزة. إحدى وأربعون في أماكنها، وواحدة تدحرجت خارجها."),
   name: s("Breast cancer classifier", "مصنّف سرطان الثدي"),
   dates: s("Jul to Aug 2026", "تموز إلى آب 2026"),
   status: s("Training project on the Wisconsin dataset. Not clinical.", "مشروع تدريبي على بيانات ويسكونسن. ليس للاستخدام السريري."),
@@ -77,6 +86,8 @@ export const classifier: Work = {
 
 export const research: Work[] = [
   {
+    model: "relay",
+    shows: s("A voice wave passes through a rules gate and then a model drawn only as an outline. An urgent case skips the model and goes straight to the doctor.", "موجة صوت تعبر بوابة القواعد ثم نموذجًا مرسومًا كخطوط فقط. الحالة العاجلة تتجاوز النموذج وتصل إلى الطبيب مباشرة."),
     name: s("MedRelay", "MedRelay"),
     dates: s("Nov 2026 to present", "تشرين الثاني 2026 إلى الآن"),
     status: s("Design stage. A FastAPI skeleton, no models trained yet.", "مرحلة التصميم. هيكل FastAPI، ولم يُدرَّب أي نموذج بعد."),
@@ -88,6 +99,8 @@ export const research: Work[] = [
     href: "https://github.com/ahmedmsabha/medrelay",
   },
   {
+    model: "shore",
+    shows: s("A small beach. Dots mark guesses at the water’s edge, hollow ones are rejected, and a straight line holds through the rest.", "شاطئ صغير. النقاط تخمينات لحافة الماء، والمفرغة منها مرفوضة، وخط مستقيم يثبت عبر الباقي."),
     name: s("Shoreline tracker for sea video", "متتبّع خط الشاطئ في فيديو البحر"),
     dates: s("Apr to Jun 2026", "نيسان إلى حزيران 2026"),
     status: s("Checked by eye. No labelled evaluation yet.", "فُحص بالعين. لا تقييم على بيانات موسومة بعد."),
@@ -99,6 +112,8 @@ export const research: Work[] = [
     href: "https://github.com/ahmedmsabha/shoreline-tracker",
   },
   {
+    model: "drone",
+    shows: s("An outline drawing of a quadcopter carrying a medical kit over rough ground.", "رسم خطي لطائرة رباعية تحمل حقيبة طبية فوق أرض وعرة."),
     name: s("Drone-edge AI for medical triage", "ذكاء طرفي بالطائرات المسيّرة للفرز الطبي"),
     dates: s("Feb to Mar 2026", "شباط إلى آذار 2026"),
     status: s("Proposal only. Not built, not published.", "مقترح فقط. لم يُبنَ ولم يُنشر."),
@@ -109,6 +124,8 @@ export const research: Work[] = [
     stack: [],
   },
   {
+    model: "copilot",
+    shows: s("A chat answer with a thread running from its citation to the highlighted line of a page.", "إجابة محادثة يمتد من مرجعها خيط إلى السطر المظلّل في الصفحة."),
     name: s("Academic research copilot", "مساعد البحث الأكاديمي"),
     dates: s("Aug 2026", "آب 2026"),
     status: s("Training project.", "مشروع تدريبي."),
@@ -120,6 +137,8 @@ export const research: Work[] = [
     href: "https://github.com/ahmedmsabha/academic-research-copilot",
   },
   {
+    model: "tracking",
+    shows: s("Five figures walking, each inside a numbered box with a trail behind it.", "خمسة أشخاص يمشون، كل واحد داخل صندوق مرقّم وخلفه أثر مساره."),
     name: s("People detection and tracking", "كشف الأشخاص وتتبّعهم"),
     dates: s("Autumn 2025", "خريف 2025"),
     status: s("Course project, Deep Learning for Vision Systems.", "مشروع مساق التعلم العميق لأنظمة الرؤية."),
@@ -152,6 +171,8 @@ export const almulhim = {
 
 export const builds: Work[] = [
   {
+    model: "house",
+    shows: s("A house with a light bulb, a hammer, a paint roller and a water drop circling it.", "بيت يدور حوله مصباح ومطرقة وفرشاة دهان وقطرة ماء."),
     name: s("HomeX", "HomeX"),
     dates: s("2026 to present", "2026 إلى الآن"),
     status: s("Final-year capstone, team of three. In progress.", "مشروع التخرج، فريق من ثلاثة. قيد العمل."),
@@ -162,6 +183,8 @@ export const builds: Work[] = [
     stack: ["Next.js", "NestJS", "Prisma", "PostgreSQL"],
   },
   {
+    model: "crossing",
+    shows: s("A crossroads with two traffic lights changing in turn while cars wait for green.", "تقاطع عليه إشارتان تتبدلان بالتناوب والسيارات تنتظر الأخضر."),
     name: s("Traffic-light controller", "متحكّم إشارة المرور"),
     dates: s("Jul to Sep 2026", "تموز إلى أيلول 2026"),
     status: s("Digital system design field training, IUG.", "تدريب ميداني في تصميم الأنظمة الرقمية، الجامعة الإسلامية."),

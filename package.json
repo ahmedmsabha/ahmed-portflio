@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite-react-ssg build",
+    "deploy": "npm run build && node scripts/deploy.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "resumes": "node resumes/build.mjs",

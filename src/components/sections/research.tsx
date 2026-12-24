@@ -1,27 +1,8 @@
-import type { CSSProperties } from "react";
 import { cn } from "cn";
 import { classifier, diseaseMap, research, type Work } from "@/data/content";
 import { Section, TextLink } from "@/components/section";
 import { useCopy } from "@/i18n/use-copy";
-import { useSeen } from "@/lib/use-in-view";
-
-const CASES = 42;
-const MISSED = 30;
-
-function Caught() {
-  const { ui } = useCopy();
-  const { ref, seen } = useSeen<HTMLElement>(0.5);
-  return (
-    <figure ref={ref} className="caught" data-seen={seen}>
-      <div aria-hidden>
-        {Array.from({ length: CASES }, (_, i) => (
-          <i key={i} data-missed={i === MISSED || undefined} style={{ "--i": i } as CSSProperties} />
-        ))}
-      </div>
-      <figcaption className="mt-5 max-w-[40ch] text-sm text-muted-foreground">{ui.caught}</figcaption>
-    </figure>
-  );
-}
+import { Model } from "@/components/model";
 
 export function WorkText({ work, large }: { work: Work; large?: boolean }) {
   const { ui, tx } = useCopy();
@@ -47,47 +28,49 @@ export function WorkText({ work, large }: { work: Work; large?: boolean }) {
   );
 }
 
+/** A project with its model beside it on wide screens and above it on phones. */
+export function WorkFeature({ work, note, flip }: { work: Work; note?: string; flip?: boolean }) {
+  const { tx } = useCopy();
+  return (
+    <article className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+      <figure className={cn("lg:col-span-7", !flip && "lg:order-last")}>
+        <Model name={work.model} label={tx(work.shows)} className={work.model === "relay" ? "model-long" : undefined} />
+        {note ? <figcaption className="mx-auto mt-3 max-w-[56ch] text-sm text-muted-foreground">{note}</figcaption> : null}
+      </figure>
+      <div className="lg:col-span-5">
+        <WorkText work={work} large />
+      </div>
+    </article>
+  );
+}
+
+export function WorkCard({ work }: { work: Work }) {
+  const { tx } = useCopy();
+  return (
+    <>
+      <Model name={work.model} label={tx(work.shows)} className="mb-6" />
+      <WorkText work={work} />
+    </>
+  );
+}
+
 export function Research() {
-  const { locale, ui } = useCopy();
+  const { ui } = useCopy();
+  const [medrelay, ...rest] = research;
   return (
     <Section id="research" title={ui.researchTitle} intro={ui.researchIntro}>
-      <article className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-5">
-          <WorkText work={diseaseMap} large />
-        </div>
-        <a
-          href={diseaseMap.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="shot lg:col-span-7"
-          tabIndex={-1}
-          aria-hidden
-        >
-          <img
-            src={`/work/disease-map-${locale}.webp`}
-            alt={ui.mapAlt}
-            width={1400}
-            height={900}
-            loading="lazy"
-            decoding="async"
-          />
-        </a>
-      </article>
-
-      <article className="mt-20 grid items-center gap-10 rounded-[2rem] bg-wash p-6 md:mt-28 md:p-12 lg:grid-cols-2">
-        <Caught />
-        <div>
-          <WorkText work={classifier} large />
-        </div>
-      </article>
-
-      <ul className="mt-20 grid gap-x-12 gap-y-14 md:mt-28 md:grid-cols-2">
-        {research.map((work, index) => (
-          <li key={work.name.en} className={index === 0 ? "md:col-span-2 md:mb-4" : undefined}>
-            <WorkText work={work} large={index === 0} />
-          </li>
-        ))}
-      </ul>
+      <div className="grid gap-20 md:gap-28">
+        <WorkFeature work={diseaseMap} note={ui.mapNote} />
+        <WorkFeature work={classifier} note={ui.caught} flip />
+        <WorkFeature work={medrelay} note={ui.relayNote} />
+        <ul className="grid gap-x-12 gap-y-16 md:grid-cols-2">
+          {rest.map((work) => (
+            <li key={work.name.en}>
+              <WorkCard work={work} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </Section>
   );
 }

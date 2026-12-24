@@ -1,4 +1,5 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
+import { Model } from "@/components/model";
 import { certificateGroups, degrees, modules } from "@/data/content";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Section } from "@/components/section";
@@ -7,7 +8,7 @@ import { useSeen } from "@/lib/use-in-view";
 
 const SCALE_START = 80;
 
-function Marks() {
+function Marks({ onPoint }: { onPoint: (index: number) => void }) {
   const { ui, tx } = useCopy();
   const { ref, seen } = useSeen<HTMLDivElement>(0.3);
   return (
@@ -18,6 +19,8 @@ function Marks() {
         {modules.map((module, index) => (
           <li
             key={module.name.en}
+            onPointerEnter={() => onPoint(index)}
+            onPointerLeave={() => onPoint(-1)}
             style={{ "--v": (module.mark - SCALE_START) / (100 - SCALE_START), "--i": index } as CSSProperties}
           >
             <span>{tx(module.name)}</span>
@@ -34,10 +37,11 @@ function Marks() {
 
 export function Study() {
   const { ui, tx } = useCopy();
+  const [book, setBook] = useState(-1);
+  const [names, marks] = [modules.map((module) => tx(module.name)), modules.map((module) => module.mark)];
   return (
-    <Section id="study" title={ui.studyTitle}>
-      <div className="grid gap-16 lg:grid-cols-2 lg:gap-20">
-        <ul className="grid content-start gap-12">
+    <Section id="study" title={ui.studyTitle} intro={ui.studyIntro}>
+      <ul className="grid gap-12 md:grid-cols-3 md:gap-10">
           {degrees.map((degree) => (
             <li key={degree.degree.en}>
               <p className="text-5xl font-semibold tracking-tight md:text-6xl" dir="ltr">
@@ -49,8 +53,10 @@ export function Study() {
               <p className="text-sm text-muted-foreground">{tx(degree.dates)}</p>
             </li>
           ))}
-        </ul>
-        <Marks />
+      </ul>
+      <div className="mt-20 grid items-center gap-12 md:mt-28 lg:grid-cols-2 lg:gap-16">
+        <Model name="books" label={ui.booksLabel} labels={names} values={marks} focus={book} className="model-books" />
+        <Marks onPoint={setBook} />
       </div>
 
       <div className="mt-24 grid gap-6 md:mt-32 lg:grid-cols-12 lg:gap-12">

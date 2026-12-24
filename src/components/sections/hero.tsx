@@ -118,6 +118,9 @@ export function Hero() {
             <a href="#research" className="btn btn-solid">
               {ui.seeWork}
             </a>
+            <a href={site.cv} download className="btn btn-quiet">
+              {ui.downloadCv}
+            </a>
             <a href={`mailto:${site.email}`} className="btn btn-quiet">
               {ui.emailMe}
             </a>

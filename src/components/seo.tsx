@@ -5,7 +5,7 @@ import { useCopy } from "@/i18n/use-copy";
 
 export function Seo() {
   const { locale, ui, tx } = useCopy();
-  const path = locale === "ar" ? "/ar" : "/";
+  const path = locale === "ar" ? "/ar/" : "/";
   const canonical = `${siteUrl}${path}`;
   const name = ui.name;
 
@@ -58,7 +58,7 @@ export function Seo() {
       <meta name="description" content={ui.metaDescription} />
       <link rel="canonical" href={canonical} />
       <link rel="alternate" hrefLang="en" href={`${siteUrl}/`} />
-      <link rel="alternate" hrefLang="ar" href={`${siteUrl}/ar`} />
+      <link rel="alternate" hrefLang="ar" href={`${siteUrl}/ar/`} />
       <link rel="alternate" hrefLang="x-default" href={`${siteUrl}/`} />
       <meta property="og:title" content={ui.metaTitle} />
       <meta property="og:description" content={ui.metaDescription} />

@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, LazyMotion, useReducedMotion } from "framer-motion";
 import * as m from "framer-motion/m";
 import { almulhim, builds, earlier, roles, skills, type ProjectTag } from "@/data/content";
 import { Section, TextLink } from "@/components/section";
-import { WorkText } from "@/components/sections/research";
+import { Model } from "@/components/model";
+import { WorkCard } from "@/components/sections/research";
 import { useCopy } from "@/i18n/use-copy";
-import { useSeen } from "@/lib/use-in-view";
 
 type Filter = "all" | ProjectTag;
 
@@ -25,32 +25,16 @@ const loadMotion = () =>
     observer.observe(section);
   }).then(() => import("@/lib/motion-features").then((module) => module.default));
 
-/** Four apps, one API. The dashes run toward the API while the panel is on screen. */
-function AppsDiagram() {
-  const { ui, tx } = useCopy();
-  const { ref, seen } = useSeen<HTMLDivElement>(0.4);
-  return (
-    <div ref={ref} className="apps" data-seen={seen}>
-      <ul>
-        {almulhim.apps.map((app) => (
-          <li key={app.en}>{tx(app)}</li>
-        ))}
-      </ul>
-      <svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden>
-        {[50, 150, 250, 350].map((x) => (
-          <path key={x} d={`M${x} 0 C ${x} 50, ${200 + (x - 200) * 0.45} 40, ${200 + (x - 200) * 0.45} 90`} />
-        ))}
-      </svg>
-      <p>{ui.oneApi}</p>
-    </div>
-  );
-}
-
 function Earlier() {
   const { ui, tx } = useCopy();
   const calm = useReducedMotion();
   const [filter, setFilter] = useState<Filter>("all");
+  const [focus, setFocus] = useState(-1);
   const visible = earlier.filter((project) => filter === "all" || project.tags.includes(filter));
+  const kept = useMemo(
+    () => new Set(earlier.flatMap((project, index) => (filter === "all" || project.tags.includes(filter) ? [index] : []))),
+    [filter],
+  );
 
   return (
     <div className="mt-24 md:mt-32">
@@ -77,6 +61,7 @@ function Earlier() {
           ))}
         </div>
       </div>
+      <Model name="shelf" label={ui.shelfLabel} focus={focus} kept={kept} className="model-shelf mt-8" />
       <m.ul layout={!calm} className="mt-8 grid gap-x-12 md:grid-cols-2">
         <AnimatePresence mode="popLayout" initial={false}>
           {visible.map((project) => (
@@ -88,10 +73,18 @@ function Earlier() {
               exit={calm ? undefined : { opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
               className="border-b border-border py-5"
+              onPointerEnter={() => setFocus(earlier.indexOf(project))}
+              onPointerLeave={() => setFocus(-1)}
+              onFocus={() => setFocus(earlier.indexOf(project))}
+              onBlur={() => setFocus(-1)}
             >
               <div className="flex items-baseline justify-between gap-4">
                 <h4 className="text-lg font-semibold">{project.name}</h4>
-                {project.href ? <TextLink href={project.href}>{ui.viewCode}</TextLink> : null}
+                {project.href ? (
+                  <span className="shrink-0">
+                    <TextLink href={project.href}>{ui.viewCode}</TextLink>
+                  </span>
+                ) : null}
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{tx(project.summary)}</p>
             </m.li>
@@ -107,31 +100,36 @@ export function Engineering() {
   return (
     <Section id="engineering" title={ui.engineeringTitle} intro={ui.engineeringIntro}>
       <article className="sea-panel">
-        <div>
-          <h3 className="text-4xl font-semibold tracking-tight md:text-5xl rtl:tracking-normal">{tx(almulhim.name)}</h3>
-          <p className="mt-3 text-sm opacity-80">{tx(almulhim.role)}</p>
-          <p className="mt-6 max-w-[52ch]">{tx(almulhim.summary)}</p>
-          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-5">
-            {almulhim.figures.map((figure) => (
-              <div key={figure.value} className="flex flex-col-reverse">
-                <dt className="text-sm opacity-80">{tx(figure.label)}</dt>
-                <dd className="text-4xl font-semibold" dir="ltr">
-                  <span className="rtl:block rtl:text-end">{figure.value}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div className="flex flex-col justify-between gap-10">
-          <AppsDiagram />
-          <p className="text-sm opacity-80">{tx(almulhim.next)}</p>
+        <figure>
+          <Model name="devices" label={ui.devicesLabel} className="model-panel" />
+          <figcaption className="mt-3 max-w-[70ch] text-sm opacity-80">{ui.devicesNote}</figcaption>
+        </figure>
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <h3 className="text-4xl font-semibold tracking-tight md:text-5xl rtl:tracking-normal">{tx(almulhim.name)}</h3>
+            <p className="mt-3 text-sm opacity-80">{tx(almulhim.role)}</p>
+            <p className="mt-6 max-w-[52ch]">{tx(almulhim.summary)}</p>
+          </div>
+          <div className="grid content-between gap-8">
+            <dl className="flex flex-wrap gap-x-10 gap-y-5">
+              {almulhim.figures.map((figure) => (
+                <div key={figure.value} className="flex flex-col-reverse">
+                  <dt className="text-sm opacity-80">{tx(figure.label)}</dt>
+                  <dd className="text-4xl font-semibold" dir="ltr">
+                    <span className="rtl:block rtl:text-end">{figure.value}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-sm opacity-80">{tx(almulhim.next)}</p>
+          </div>
         </div>
       </article>
 
       <ul className="mt-16 grid gap-12 md:grid-cols-2">
         {builds.map((work) => (
           <li key={work.name.en}>
-            <WorkText work={work} />
+            <WorkCard work={work} />
           </li>
         ))}
       </ul>
